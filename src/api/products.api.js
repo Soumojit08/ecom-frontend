@@ -37,6 +37,8 @@ export const getProductById = async (id) => {
 };
 
 export const addProduct = async (payload) => {
-  const response = await axiosInstance.post("/api/add-product", payload);
+  const response = await axiosInstance.post("/api/add-product", payload, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return response.data;
 };
