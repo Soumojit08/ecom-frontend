@@ -11,9 +11,9 @@ const Products = () => {
 
       <p className="mt-2 text-muted-foreground">Manage your products here.</p>
 
-      <div className="mt-6 rounded-xl border bg-card">
+      <div className="mt-6 rounded-sm border bg-card">
         {isLoading ? (
-          <div className="flex h-48 items-center justify-center">
+          <div className="h-62 mx-auto flex items-center justify-center">
             <Spinner />
           </div>
         ) : isError ? (

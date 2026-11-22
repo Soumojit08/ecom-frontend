@@ -20,8 +20,8 @@ function ProductTable({ products }) {
   });
 
   return (
-    <Table>
-      <TableHeader>
+    <Table className="overflow-hidden rounded-sm border">
+      <TableHeader className="bg-muted">
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
