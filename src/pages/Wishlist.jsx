@@ -160,7 +160,7 @@ const Wishlist = () => {
                     key={item.productId}
                     className="grid gap-3 px-4 py-4 sm:grid-cols-[84px_minmax(0,1fr)_auto] sm:items-center sm:px-6 sm:py-5"
                   >
-                    <div className="flex h-20 items-center justify-center overflow-hidden rounded-xl bg-muted/70 p-2">
+                    <div className="flex h-20 items-center justify-center overflow-hidden rounded-xl p-2">
                       <ProductImage
                         src={item.image_url}
                         alt={item.name}
@@ -185,11 +185,15 @@ const Wishlist = () => {
                           variant="secondary"
                           size="sm"
                           className="rounded-full"
-                          onClick={() => handleAddToCart(item.productId ?? item.id)}
+                          onClick={() =>
+                            handleAddToCart(item.productId ?? item.id)
+                          }
                           disabled={addToCartMutation.isPending}
                         >
                           <ShoppingBag className="mr-1 h-4 w-4" />
-                          {addToCartMutation.isPending ? "Adding..." : "Add to cart"}
+                          {addToCartMutation.isPending
+                            ? "Adding..."
+                            : "Add to cart"}
                         </Button>
                         <Button
                           type="button"
