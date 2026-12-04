@@ -1,4 +1,5 @@
 import ErrorPage from "@/pages/ErrorPage";
+import ShipmentDetails from "@/components/ShipmentDetails";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -143,13 +144,6 @@ const StatusBadge = ({ statusKey }) => {
 };
 
 const OrderRow = ({ order }) => {
-  const a = order.shippingAddress ?? {};
-  const addressLines = [
-    a.address,
-    [a.city, a.state].filter(Boolean).join(", "),
-    [a.pincode, a.country ?? "India"].filter(Boolean).join(", "),
-  ].filter(Boolean);
-
   const firstItem = order.items[0]?.name;
   const extra = order.items.length - 1;
 
@@ -215,12 +209,7 @@ const OrderRow = ({ order }) => {
           </div>
 
           <div className="text-sm md:border-l md:pl-6">
-            <p className="mb-2 font-medium">Shipping to</p>
-            <p>{a.name ?? "You"}</p>
-            {a.phone && <p className="text-muted-foreground">{a.phone}</p>}
-            <p className="mt-2 text-muted-foreground">
-              {addressLines.join(", ")}
-            </p>
+            <ShipmentDetails status={order.status} address={order.shippingAddress} />
           </div>
         </div>
       </AccordionContent>

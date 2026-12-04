@@ -11,22 +11,14 @@ import Orders from "./admin/Orders";
 import Users from "./admin/Users";
 import Sellers from "./admin/Sellers";
 import AddProduct from "@/components/admin/AddProduct";
+import Delivery from "./admin/Delivery";
 
-const Delivery = () => {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold">Delivery</h1>
-      <p className="mt-2 text-muted-foreground">Manage deliveries here.</p>
-    </div>
-  );
-};
-
-const AdminDashboard = ({ ordersPage = false }) => {
+const AdminDashboard = ({ section }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const active = ordersPage ? "orders" : location.state?.section ?? "analytics";
+  const active = section ?? location.state?.section ?? "analytics";
   function setActive(section) {
-    if (section === "orders") navigate("/admin/orders");
+    if (section === "orders" || section === "delivery") navigate(`/admin/${section}`);
     else navigate("/admin-dashboard", { state: { section } });
   }
 

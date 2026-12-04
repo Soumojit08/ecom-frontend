@@ -17,7 +17,7 @@ export const useOrders = ({ enabled = true } = {}) => {
     enabled: enabled && Boolean(sessionId),
     retry: 1,
     staleTime: 30_000,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
 };
 

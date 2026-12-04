@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import ErrorPage from "@/pages/ErrorPage";
+import ShipmentDetails from "@/components/ShipmentDetails";
 
 const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 const calendarDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -87,7 +88,6 @@ function Fulfillment({ order, update }) {
 }
 
 function OrderDetails({ order, update }) {
-  const address = order.shippingAddress;
   return (
     <Sheet>
       <SheetTrigger render={<Button variant="link" className="h-auto max-w-full justify-start rounded-sm p-0 text-left font-mono text-xs font-semibold text-foreground" />}>
@@ -111,11 +111,7 @@ function OrderDetails({ order, update }) {
           </ul>
           <p className="flex justify-between border-t pt-2 font-semibold"><span>Order total</span>{currency.format(order.total)}</p>
         </section>
-        <section>
-          <h2 className="mb-1 font-semibold">Shipping address</h2>
-          <p>{[address?.name, address?.address, address?.city, address?.state, address?.pincode, address?.country].filter(Boolean).join(", ") || "Address unavailable"}</p>
-          {address?.phone && <p>{address.phone}</p>}
-        </section>
+        <ShipmentDetails status={order.status} address={order.shippingAddress} />
         <Separator />
         <section className="space-y-2">
           <h2 className="font-semibold">Payment</h2>
