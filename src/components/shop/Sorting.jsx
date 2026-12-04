@@ -9,16 +9,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const Sorting = () => {
+const Sorting = ({ count }) => {
   const [byRecommended, setByRecommended] = useState(true);
   const [byNewest, setByNewest] = useState(false);
   const [byPriceHighToLow, setByPriceHighToLow] = useState(false);
   const [byPriceLowToHigh, setByPriceLowToHigh] = useState(false);
 
   return (
-    <div className="flex justify-between items-center px-8">
+    <div className="flex flex-1 flex-wrap justify-between items-center gap-2">
       <h3 className="text-sm text-muted-foreground">
-        <span>10</span> Products
+        {count} {count === 1 ? "product" : "products"}
       </h3>
 
       <DropdownMenu>

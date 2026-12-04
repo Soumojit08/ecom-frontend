@@ -1,140 +1,45 @@
-import { Search } from "lucide-react";
-import { Button } from "../ui/button";
-import { Label } from "../ui/label";
-import { Separator } from "../ui/separator";
-import { Checkbox } from "../ui/checkbox";
-import brands from "../../data/brands";
-import { Slider } from "../ui/slider";
 import { useState } from "react";
-import categories from "@/data/categories";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
+import { Slider } from "../ui/slider";
+import { SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from "../ui/sidebar";
 
-const Sidebar = () => {
-  const [value, setValue] = useState([0, 100000]);
-
+export default function Filters({ catalogue, selected, setSelected, price, setPrice, ceiling }) {
+  const [expanded, setExpanded] = useState(false);
   return (
-    <div className="flex flex-col gap-2 h-full p-2 rounded-sm ">
-      <h1 className="text-lg ">Filters</h1>
-
-      <div id="content" className="flex flex-col gap-4">
-        <Separator />
-
-        <div id="filter-1" className="capitalize">
-          <h2 className="uppercase mb-2">category</h2>
-
-          <div className="flex flex-col gap-2 px-4">
-            {categories.map((category, i) => (
-              <div key={category.id} className="flex items-center gap-2">
-                <Checkbox
-                  id={`category-checkbox-${i}`}
-                  name={`category-checkbox-${i}`}
-                />
-                <Label
-                  htmlFor={`category-checkbox-${i}`}
-                  className="cursor-pointer font-normal"
-                >
-                  {category.name}
-                </Label>
-              </div>
-            ))}
+    <div className="divide-y px-2 pb-6">
+      {["category", "brand"].map(field => {
+        const options = [...new Set([...catalogue.map(item => item[field]).filter(Boolean), ...selected[field]])].sort();
+        const visible = field === "brand" && !expanded ? options.slice(0, 5) : options;
+        return <SidebarGroup key={field}>
+          <SidebarGroupLabel className="capitalize">{field}</SidebarGroupLabel>
+          <SidebarGroupContent className="space-y-2 px-2">
+            {visible.map(name => <label key={name} className="flex cursor-pointer items-center gap-2 text-sm">
+              <Checkbox checked={selected[field].includes(name)} onCheckedChange={checked =>
+                setSelected(prev => ({ ...prev, [field]: checked ? [...prev[field], name] : prev[field].filter(value => value !== name) }))} />
+              {name}
+            </label>)}
+            {field === "brand" && options.length > 5 && <Button variant="link" size="sm" onClick={() => setExpanded(!expanded)}>{expanded ? "Show fewer" : "Show more"}</Button>}
+          </SidebarGroupContent>
+        </SidebarGroup>;
+      })}
+      <SidebarGroup>
+        <SidebarGroupLabel>Price</SidebarGroupLabel>
+        <SidebarGroupContent className="space-y-3 px-2 py-2">
+          <Slider className="[&_[data-slot=slider-thumb]]:shadow-none" aria-label="Price range" value={price} min={0} max={ceiling} step={1000} onValueChange={setPrice} />
+          <div className="flex justify-between text-xs text-muted-foreground">
+            {price.map((value, i) => <span key={i}>INR {value.toLocaleString("en-IN")}</span>)}
           </div>
-        </div>
-
-        <Separator />
-
-        <div id="filter-2" className="flex flex-col gap-3">
-          <span className="flex items-center justify-between">
-            <h2 className="uppercase mb-2">Brand</h2>
-            <Button variant="outline" size="icon-sm">
-              <Search className="size-4" />
-            </Button>
-          </span>
-
-          <div className="flex flex-col gap-2 px-4">
-            {brands.map(
-              (brand, i) =>
-                i < 5 && (
-                  <div key={brand.id} className="flex items-center gap-2">
-                    <Checkbox
-                      id={`brand-checkbox-${i}`}
-                      name={`brand-checkbox-${i}`}
-                    />
-                    <Label
-                      htmlFor={`brand-checkbox-${i}`}
-                      className="cursor-pointer font-normal"
-                    >
-                      {brand.name}
-                    </Label>
-                  </div>
-                ),
-            )}
-            <Button variant="link" size="link-sm">
-              show more
-            </Button>
-          </div>
-        </div>
-
-        <Separator />
-
-        <div id="filter-3" className="flex flex-col gap-3">
-          <h2 className="uppercase mb-2">Price </h2>
-          <div className="flex flex-col gap-2 px-4">
-            <div className="flex items-center w-full justify-between ">
-              <span className="text-sm text-muted-foreground">Min</span>
-              <span className="text-sm text-muted-foreground float-right">
-                Max
-              </span>
-            </div>
-            <Slider
-              id="price-range"
-              value={value}
-              onValueChange={(value) => setValue(value)}
-              min={0}
-              max={100000}
-              step={1000}
-            />
-            <div className="flex items-center w-full justify-between">
-              <span className="text-sm text-muted-foreground">{value[0]}</span>
-              <span className="text-sm text-muted-foreground">{value[1]}</span>
-            </div>
-          </div>
-        </div>
-
-        <Separator />
-
-        <div id="filter-4" className="flex flex-col gap-3">
-          <h2 className="uppercase mb-2">Availability</h2>
-
-          <div className="flex flex-col gap-2 px-4">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id={`availability-checkbox-1`}
-                name={`availability-checkbox-1`}
-              />
-              <Label
-                htmlFor={`availability-checkbox-1`}
-                className="cursor-pointer font-normal"
-              >
-                In Stock
-              </Label>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id={`availability-checkbox-2`}
-                name={`availability-checkbox-2`}
-              />
-              <Label
-                htmlFor={`availability-checkbox-2`}
-                className="cursor-pointer font-normal"
-              >
-                All Products
-              </Label>
-            </div>
-          </div>
-        </div>
-      </div>
+        </SidebarGroupContent>
+      </SidebarGroup>
+      <SidebarGroup>
+        <SidebarGroupLabel>Availability</SidebarGroupLabel>
+        <SidebarGroupContent className="space-y-2 px-2 text-sm">
+          <label className="flex items-center gap-2"><Checkbox checked disabled />All products</label>
+          <label className="flex items-center gap-2 text-muted-foreground"><Checkbox disabled />In stock</label>
+          <p className="text-xs text-muted-foreground">Stock levels are unavailable.</p>
+        </SidebarGroupContent>
+      </SidebarGroup>
     </div>
   );
-};
-
-export default Sidebar;
+}

@@ -22,7 +22,7 @@ import {
 } from "@/hooks/useWishlistData";
 
 const ProductCard = (props) => {
-  const { className } = props;
+  const { className = "", shopLayout } = props;
   const navigate = useNavigate();
   const { isLoaded, isSignedIn } = useAuth();
   const isWishlisted = useWishList((state) =>
@@ -89,14 +89,14 @@ const ProductCard = (props) => {
             </Button>
           </CardAction>
         </CardHeader>
-        <CardContent className="pt-0">
-          <div className="flex w-full flex-col gap-4 overflow-hidden">
+        <CardContent className={shopLayout ? "px-3 pt-0 xl:px-6" : "pt-0"}>
+          <div className={`flex w-full gap-4 overflow-hidden ${shopLayout ? "items-center md:flex-col md:items-stretch" : "flex-col"}`}>
             <ProductImage
               src={props.product.image_url}
               alt={props.product.name}
-              className="h-48 w-full object-contain opacity-90"
+              className={`object-contain opacity-90 xl:h-48 xl:w-full ${shopLayout ? "size-20 shrink-0 md:h-40 md:w-full" : "h-48 w-full"}`}
             />
-            <div className="flex items-center justify-between gap-2">
+            <div className={`flex min-w-0 justify-between gap-2 ${shopLayout ? "flex-col xl:flex-row xl:items-center" : "items-center"}`}>
               <span>
                 <h2 className="text-base font-barlow line-clamp-1 capitalize">
                   {props.product.name}
@@ -109,18 +109,16 @@ const ProductCard = (props) => {
             </div>
           </div>
         </CardContent>
-        <CardFooter className="pt-2 flex items-center ">
+        <CardFooter className={`flex items-center pt-2 ${shopLayout ? "max-xl:flex-wrap max-xl:gap-2 max-xl:px-2" : ""}`}>
           <Button size="lg" onClick={handleBuyNow} disabled={isAdding}>
             {isAdding ? "Adding..." : "Buy now"}
           </Button>
-          <Link to={`/shop/${props.product.category}/${props.product.id}`}>
-            <Button variant="outline" size="lg">
+          <Button nativeButton={false} render={<Link to={`/shop/${props.product.category}/${props.product.id}`} />} variant="outline" size="lg" className={shopLayout ? "max-xl:px-2" : ""}>
               View Details
               <span>
                 <ArrowRight size={24} />
               </span>
-            </Button>
-          </Link>
+          </Button>
         </CardFooter>
       </Card>
     </>
