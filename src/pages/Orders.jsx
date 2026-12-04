@@ -1,7 +1,7 @@
 import ErrorPage from "@/pages/ErrorPage";
 import ShipmentDetails from "@/components/ShipmentDetails";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Package, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import {
@@ -47,13 +47,13 @@ const formatMonth = (date) =>
 // Adjust keys to match your backend status enum (matched case-insensitively).
 const STATUS_CONFIG = {
   pending: {
-    label: "Pending",
+    label: "Order placed",
     badge:
       "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
     dot: "bg-amber-500",
   },
   processing: {
-    label: "Processing",
+    label: "Preparing shipment",
     badge: "border-primary/30 bg-primary/10 text-primary",
     dot: "bg-primary",
   },
@@ -94,12 +94,13 @@ const SORTERS = {
 const normalizeOrder = (order) => {
   const items = order.items ?? [];
   const date = new Date(order.createdAt);
+  const status = String(order.status ?? "").trim().toLowerCase();
   return {
     ...order,
     items,
     date,
     timestamp: date.getTime(),
-    statusKey: String(order.status ?? "").toLowerCase(),
+    statusKey: ({ placed: "pending", canceled: "cancelled" })[status] ?? status,
     totalValue: Number(order.total || 0),
     itemCount: items.reduce((n, it) => n + Number(it.quantity || 0), 0),
     searchText: [order.orderId, ...items.map((it) => it.name)]
@@ -150,39 +151,32 @@ const OrderRow = ({ order }) => {
   return (
     <AccordionItem
       value={String(order.id)}
-      className="overflow-hidden rounded-lg border bg-card shadow-sm last:border-b"
+      className="overflow-hidden rounded-xl border bg-card last:border-b"
     >
-      <AccordionTrigger className="items-center gap-4 px-5 py-4 hover:no-underline sm:px-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <div className="min-w-0 text-left">
-            <p className="font-sora font-semibold">#{order.orderId}</p>
-            <p className="mt-0.5 truncate text-sm font-normal text-muted-foreground">
-              {firstItem ?? "No items"}
-              {extra > 0 && ` + ${extra} more`}
-            </p>
-          </div>
-          <div className="flex items-center gap-4 sm:gap-6">
-            <span className="hidden text-sm font-normal text-muted-foreground md:inline">
-              {formatDate(order.date)}
-            </span>
+      <AccordionTrigger className="items-start gap-2 px-4 py-4 hover:bg-muted/30 hover:no-underline sm:items-center sm:px-6">
+        <span className="hidden size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary sm:grid">
+          <Package aria-hidden="true" className="size-5" />
+        </span>
+        <span className="grid min-w-0 flex-1 gap-3 text-left sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-2">
+          <span className="grid min-w-0 gap-1">
+            <span className="text-xs font-normal text-muted-foreground">{formatDate(order.date)} &middot; {order.itemCount} {order.itemCount === 1 ? "item" : "items"}</span>
+            <span className="truncate font-sora text-base font-semibold">{firstItem || "Order details"}{extra > 0 && ` + ${extra} more`}</span>
+            <span className="break-all font-mono text-xs font-normal text-muted-foreground">{order.orderId}</span>
+          </span>
+          <span className="flex flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end">
             <StatusBadge statusKey={order.statusKey} />
-            <span className="w-20 text-right font-sora font-semibold sm:w-24">
-              {formatPrice(order.totalValue)}
-            </span>
-          </div>
-        </div>
+            <span className="font-sora font-semibold tabular-nums">{formatPrice(order.totalValue)}</span>
+          </span>
+        </span>
       </AccordionTrigger>
 
-      <AccordionContent className="border-t bg-muted/30 px-5 py-5 sm:px-6">
-        <div className="grid gap-6 md:grid-cols-[1fr_16rem]">
-          <div>
-            <p className="mb-3 text-sm font-medium">
-              {order.itemCount} {order.itemCount === 1 ? "item" : "items"}
-              <span className="font-normal text-muted-foreground md:hidden">
-                {" "}
-                · {formatDate(order.date)}
-              </span>
-            </p>
+      <AccordionContent className="border-t px-4 py-4 sm:px-6">
+        <div className="grid min-w-0 gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div className="min-w-0 rounded-lg bg-muted/40 p-4">
+            <ShipmentDetails status={order.status} address={order.shippingAddress} />
+          </div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
+            <h3 className="mb-3 font-semibold">Order items</h3>
             <ul className="divide-y">
               {order.items.map((item) => (
                 <li
@@ -208,9 +202,7 @@ const OrderRow = ({ order }) => {
             </div>
           </div>
 
-          <div className="text-sm md:border-l md:pl-6">
-            <ShipmentDetails status={order.status} address={order.shippingAddress} />
-          </div>
+
         </div>
       </AccordionContent>
     </AccordionItem>

@@ -15,14 +15,15 @@ export default function ShipmentDetails({ status, address }) {
     .filter(Boolean).join(", ");
 
   return (
-    <section className="space-y-3 text-sm">
-      <h3 className="font-semibold">Shipment details</h3>
+    <section className="space-y-4 text-sm [overflow-wrap:anywhere]">
+      <h3 className="font-semibold">Shipment tracking</h3>
       {current >= 0 ? (
-        <ol aria-label="Shipment progress" className="grid gap-2">
+        <ol aria-label="Shipment progress" className="grid">
           {steps.map((step, index) => (
             <li key={step.label} aria-current={index === current ? "step" : undefined}
-              className={`flex items-center gap-2.5 ${index === current ? "font-semibold" : "text-muted-foreground"}`}>
-              <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full border text-xs ${index === current ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+              className={`relative flex items-center gap-3 pb-3 last:pb-0 ${index === current ? "font-semibold" : "text-muted-foreground"}`}>
+              {index < steps.length - 1 && <span aria-hidden="true" className={`absolute bottom-0 left-3 top-6 w-px ${index < current ? "bg-primary" : "bg-border"}`} />}
+              <span aria-hidden="true" className={`relative grid size-6 shrink-0 place-items-center rounded-full border text-xs ${index === current ? "border-primary bg-primary text-primary-foreground" : index < current ? "border-primary/30 bg-primary/10 text-primary" : "border-border bg-background"}`}>
                 {index < current ? <Check className="size-3.5" /> : index + 1}
               </span>
               {step.label}
