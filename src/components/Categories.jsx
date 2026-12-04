@@ -8,22 +8,24 @@ const Categories = () => {
   const products = categories.map((product) => product);
 
   return (
-    <section className="px-12 mt-10">
-      <div id="heading" className="flex justify-between items-center mb-10">
+    <section className="mt-10 px-4 sm:px-6 lg:px-12">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-10">
         <h1 className="text-2xl font-barlow font-medium">Shop By Category</h1>
         <Button
           variant="default"
           size="lg"
+          nativeButton={false}
+          render={<Link to="/shop" />}
           className="transition-all duration-150 font-barlow tracking-wide"
         >
-          <Link to="/shop">Show Categories</Link>
+          Show Categories
           <span>
             <ArrowRight />
           </span>
         </Button>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 max-w-5xl w-full mx-auto">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl w-full mx-auto">
         {products.map((product) => (
           <CategoryCard key={product.id} product={product} />
         ))}

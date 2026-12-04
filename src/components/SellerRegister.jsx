@@ -17,11 +17,11 @@ import {
 
 const SellerRegister = () => {
   return (
-    <section className="px-12 flex items-center justify-arround gap-12 my-10">
-      <Card className="flex max-w-4xl p-4 h-72">
+    <section className="my-10 grid items-start gap-5 px-4 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:px-12 xl:gap-12">
+      <Card className="min-w-0 p-4 sm:p-6">
         <div>
           <div>
-            <h2 className="font-barlow text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
+            <h2 className="font-barlow text-3xl font-medium tracking-tight text-foreground sm:text-4xl xl:text-5xl">
               Grow your store with our marketplace.
             </h2>
             <p className="my-2 max-w-xl leading-6 text-muted-foreground">
@@ -63,21 +63,21 @@ const SellerRegister = () => {
         </div>
       </Card>
 
-      <Card className="w-xl h-72 p-4">
+      <Card className="min-w-0 p-4 sm:p-6">
         <FieldGroup>
           <Field>
-            <FieldLabel>Email</FieldLabel>
+            <FieldLabel htmlFor="input-seller-email">Email</FieldLabel>
             <Input
               id="input-seller-email"
-              type="text"
+              type="email"
               placeholder="example@email.com"
             />
           </Field>
           <Field>
             <Field>
-              <FieldLabel>Product Details</FieldLabel>
+              <FieldLabel htmlFor="input-seller-product">Product Details</FieldLabel>
               <Input
-                id="input-seller-email"
+                id="input-seller-product"
                 type="text"
                 placeholder="Laptop Retailer, Graphics Card Supplier etc."
               />
@@ -85,7 +85,7 @@ const SellerRegister = () => {
                 Our team will reach out to you very soon
               </FieldDescription>
             </Field>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               <Button variant="default" size="lg">
                 Submit
               </Button>
