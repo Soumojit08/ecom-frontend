@@ -18,7 +18,7 @@ const RecentOrders = ({ recentOrders }) => {
               key={order.order_id}
               className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 px-3 py-3 text-sm"
             >
-              <span className="break-all font-medium">{order.order_id}</span>
+              <span className="break-all font-medium wrap-break-word line-clamp-1">{order.order_id}</span>
               <span className="truncate text-muted-foreground">
                 {order.user.name || "Customer"}
               </span>
