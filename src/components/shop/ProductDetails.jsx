@@ -1,3 +1,5 @@
+import ProductImage from "@/components/ProductImage";
+import ErrorPage from "@/pages/ErrorPage";
 import { useState } from "react";
 import BreadcrumbUse from "./Breadcrumb";
 import { Button } from "../ui/button";
@@ -47,7 +49,7 @@ const ProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
   const [pincode, setPincode] = useState("");
 
-  const { data: product, isLoading, isError, error } = useProductById(id);
+  const { data: product, isLoading, isError, error, refetch } = useProductById(id);
 
   const addToCartMutation = useAddToCart();
   const addToWishlistMutation = useAddWishlistItem();
@@ -95,10 +97,10 @@ const ProductDetails = () => {
   }
 
   if (isError) {
-    return console.error(error);
+    return <ErrorPage status={error?.response?.status ?? 500} onRetry={refetch} />;
   }
 
-  // need to fix it
+  if (!product) return <ErrorPage status={404} />;
   let specs = [];
   if (product.metadata_specs) {
     specs = Object.entries(product.metadata_specs).map(([label, value]) => ({
@@ -119,13 +121,10 @@ const ProductDetails = () => {
         {/* ---------------- Left: Gallery ---------------- */}
         <div className="w-2/5 shrink-0 sticky top-6 flex flex-col items-center gap-5">
           <div className="w-full aspect-square rounded-3xl border border-border bg-card flex items-center justify-center p-10">
-            <img
+            <ProductImage
               src={product.image_url}
               alt={product.name}
               className="w-full h-full object-contain"
-              onError={(e) => {
-                e.target.src = "https://via.placeholder.com/500?text=No+Image";
-              }}
             />
           </div>
 
@@ -141,14 +140,10 @@ const ProductDetails = () => {
                     : "border-border hover:border-primary/50",
                 )}
               >
-                <img
+                <ProductImage
                   src={product.image_url}
                   alt={`${product.name} view ${i + 1}`}
                   className="w-full h-full object-contain opacity-90"
-                  onError={(e) => {
-                    e.target.src =
-                      "https://via.placeholder.com/500?text=No+Image";
-                  }}
                 />
               </button>
             ))}

@@ -1,9 +1,10 @@
+import ErrorPage from "@/pages/ErrorPage";
 import ProductTable from "@/components/admin/ProductTable";
 import { Spinner } from "@/components/ui/spinner";
 import { useProducts } from "@/hooks/useProducts";
 
 const Products = () => {
-  const { data: products = [], isLoading, isError } = useProducts();
+  const { data: products = [], isLoading, isError, error, refetch } = useProducts();
 
   return (
     <div className="p-6">
@@ -17,9 +18,7 @@ const Products = () => {
             <Spinner />
           </div>
         ) : isError ? (
-          <p className="p-6 text-sm text-destructive">
-            Could not load products. Please try again.
-          </p>
+          <ErrorPage status={error?.response?.status ?? 500} onRetry={refetch} />
         ) : (
           <ProductTable products={products} />
         )}

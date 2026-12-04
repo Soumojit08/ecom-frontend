@@ -1,9 +1,9 @@
+import ErrorPage from "@/pages/ErrorPage";
 import { useEffect } from "react";
 import CartProduct from "@/components/cart/CartProduct";
 import CartSummary from "@/components/cart/CartSummary";
 import NullCart from "@/components/cart/NullCart";
 import { Spinner } from "@/components/ui/spinner";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@clerk/react";
 import useCart from "@/hooks/useCart";
 import {
@@ -57,21 +57,7 @@ const Cart = () => {
   }
 
   if (isError) {
-    return (
-      <main className="flex min-h-[calc(100vh-5rem)] items-center justify-center px-4">
-        <div className="text-center">
-          <h1 className="font-sora text-xl font-semibold">
-            Could not load your cart
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {error?.response?.data?.msg ?? "Please try again."}
-          </p>
-          <Button className="mt-4" variant="outline" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </div>
-      </main>
-    );
+    return <ErrorPage status={error?.response?.status ?? 500} onRetry={refetch} />;
   }
 
   if (!cart || cart.cartItems.length === 0) {

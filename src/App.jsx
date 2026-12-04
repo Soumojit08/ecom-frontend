@@ -1,4 +1,5 @@
 import { Routes, Route, useLocation } from "react-router-dom";
+import ErrorPage from "@/pages/ErrorPage";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -43,6 +44,10 @@ function App() {
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/orders" element={<Orders />} />
         </Route>
+        {[401, 403, 404, 500, "missing-files"].map((status) => (
+          <Route key={status} path={`/error/${status}`} element={<ErrorPage status={status} />} />
+        ))}
+        <Route path="*" element={<ErrorPage status={404} />} />
       </Routes>
       <Toaster />
     </>

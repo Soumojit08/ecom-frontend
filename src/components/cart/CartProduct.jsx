@@ -1,3 +1,4 @@
+import ProductImage from "@/components/ProductImage";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "../ui/button";
 import {
@@ -33,7 +34,7 @@ const CartProduct = ({ items, onQuantityChange, onRemove, isUpdating }) => {
               className="grid gap-5 px-4 py-5 sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:items-center sm:px-6"
             >
               <div className="flex h-28 items-center justify-center rounded-lg p-3">
-                <img
+                <ProductImage
                   src={item.image}
                   alt={item.name}
                   className="h-full w-full object-contain"

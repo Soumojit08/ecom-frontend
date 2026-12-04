@@ -1,3 +1,4 @@
+import ErrorPage from "@/pages/ErrorPage";
 import ProductCard from "../ProductCard";
 import { Spinner } from "../ui/spinner";
 import { useProducts } from "@/hooks/useProducts";
@@ -8,6 +9,7 @@ const Products = ({ category, search }) => {
     isLoading,
     isError,
     error,
+    refetch,
   } = useProducts({ category, search });
 
   if (isLoading) {
@@ -19,11 +21,7 @@ const Products = ({ category, search }) => {
   }
 
   if (isError) {
-    return (
-      <div className="w-full h-full flex items-center justify-center text-destructive">
-        {error?.message ?? "Could not load products."}
-      </div>
-    );
+    return <ErrorPage status={error?.response?.status ?? 500} onRetry={refetch} />;
   }
 
   return (

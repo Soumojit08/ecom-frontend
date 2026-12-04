@@ -1,3 +1,4 @@
+import ProductImage from "@/components/ProductImage";
 import { ArrowRight, Heart } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -90,7 +91,7 @@ const ProductCard = (props) => {
         </CardHeader>
         <CardContent className="pt-0">
           <div className="flex w-full flex-col gap-4 overflow-hidden">
-            <img
+            <ProductImage
               src={props.product.image_url}
               alt={props.product.name}
               className="h-48 w-full object-contain opacity-90"

@@ -1,3 +1,5 @@
+import ProductImage from "@/components/ProductImage";
+import ErrorPage from "@/pages/ErrorPage";
 import { ArrowRight, Heart, ShoppingBag, Trash2 } from "lucide-react";
 import { useAuth } from "@clerk/react";
 import { useEffect } from "react";
@@ -27,7 +29,7 @@ const Wishlist = () => {
   const removeWishlistMutation = useRemoveWishlistItem();
   const addToCartMutation = useAddToCart();
 
-  const { data, isLoading, isError, error } = useWishlistData({
+  const { data, isLoading, isError, error, refetch } = useWishlistData({
     enabled: isLoaded && isSignedIn,
   });
 
@@ -91,20 +93,7 @@ const Wishlist = () => {
   }
 
   if (isError) {
-    return (
-      <main className="flex min-h-[calc(100vh-5rem)] items-center justify-center px-4">
-        <Card className="mx-auto max-w-md border-dashed border-border bg-background">
-          <CardContent className="flex flex-col items-center justify-center px-8 py-12 text-center">
-            <h2 className="font-sora text-2xl font-semibold">
-              Could not load your wishlist
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {error?.response?.data?.msg ?? "Please try again."}
-            </p>
-          </CardContent>
-        </Card>
-      </main>
-    );
+    return <ErrorPage status={error?.response?.status ?? 500} onRetry={refetch} />;
   }
 
   return (
@@ -172,7 +161,7 @@ const Wishlist = () => {
                     className="grid gap-3 px-4 py-4 sm:grid-cols-[84px_minmax(0,1fr)_auto] sm:items-center sm:px-6 sm:py-5"
                   >
                     <div className="flex h-20 items-center justify-center overflow-hidden rounded-xl bg-muted/70 p-2">
-                      <img
+                      <ProductImage
                         src={item.image_url}
                         alt={item.name}
                         className="h-full w-full object-contain"

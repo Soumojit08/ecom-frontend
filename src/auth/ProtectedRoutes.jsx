@@ -1,17 +1,11 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { useAuth } from "@clerk/react";
-import { useEffect } from "react";
+import ErrorPage from "@/pages/ErrorPage";
 import { Spinner } from "@/components/ui/spinner";
-import toast from "react-hot-toast";
+
 
 const ProtectedRoute = () => {
   const { isLoaded, isSignedIn } = useAuth();
-
-  useEffect(() => {
-    if (isLoaded && !isSignedIn) {
-      toast.error("Sign in to access this page");
-    }
-  }, [isLoaded, isSignedIn]);
 
   if (!isLoaded) {
     return (
@@ -22,7 +16,7 @@ const ProtectedRoute = () => {
   }
 
   if (!isSignedIn) {
-    return <Navigate to="/" replace />;
+    return <ErrorPage status={401} />;
   }
 
   return <Outlet />;

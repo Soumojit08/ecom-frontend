@@ -1,3 +1,4 @@
+import ErrorPage from "@/pages/ErrorPage";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
@@ -312,18 +313,7 @@ const Orders = () => {
         {isLoading ? (
           <OrdersSkeleton />
         ) : isError ? (
-          <Message
-            title="We couldn't load your orders"
-            description={
-              error?.response?.data?.msg ??
-              "Check your connection and try again."
-            }
-            action={
-              <Button variant="outline" onClick={() => refetch()}>
-                Try again
-              </Button>
-            }
-          />
+          <ErrorPage status={error?.response?.status ?? 500} onRetry={refetch} />
         ) : orders.length === 0 ? (
           <Message
             title="No orders yet"

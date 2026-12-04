@@ -1,10 +1,10 @@
-import { Link, Outlet } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { Outlet } from "react-router-dom";
+import ErrorPage from "@/pages/ErrorPage";
 import { Spinner } from "@/components/ui/spinner";
 import { useAdminAccess } from "@/hooks/useAdminAccess";
 
 const AdminRoute = () => {
-  const { isPending, isFetching, isError, isAdmin, refetch } = useAdminAccess();
+  const { isPending, isFetching, isError, error, isAdmin, refetch } = useAdminAccess();
 
   if (isFetching || isPending) {
     return (
@@ -17,21 +17,9 @@ const AdminRoute = () => {
 
   if (isAdmin) return <Outlet />;
 
-  return (
-    <main className="flex flex-col items-center gap-4 p-8 text-center">
-      <h1 className="text-xl font-semibold">
-        {isError ? "Could not verify admin access" : "Admin access required"}
-      </h1>
-      {isError && (
-        <Button type="button" onClick={() => refetch()}>
-          Try again
-        </Button>
-      )}
-      <Link to="/" className="underline">
-        Back to home
-      </Link>
-    </main>
-  );
+  return isError
+    ? <ErrorPage status={error?.response?.status ?? 500} onRetry={refetch} />
+    : <ErrorPage status={403} />;
 };
 
 export default AdminRoute;
