@@ -1,59 +1,41 @@
 import ProductImage from "@/components/ProductImage";
 import ErrorPage from "@/pages/ErrorPage";
 import { useState } from "react";
-import BreadcrumbUse from "./Breadcrumb";
 import { Button } from "../ui/button";
-import {
-  Heart,
-  Share2,
-  Star,
-  Minus,
-  Plus,
-  Truck,
-  ShieldCheck,
-  RotateCcw,
-} from "lucide-react";
-import { Input } from "../ui/input";
-import { Field, FieldGroup } from "../ui/field";
-import { Label } from "../ui/label";
-import { Badge } from "../ui/badge";
-import { Separator } from "../ui/separator";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "../ui/accordion";
-import { cn } from "@/lib/utils";
-import { useNavigate, useParams } from "react-router-dom";
+import { ChevronRight, Heart, Share2, Minus, Plus, Truck } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Spinner } from "../ui/spinner";
 import { useAuth } from "@clerk/react";
 import toast from "react-hot-toast";
 import { useAddToCart } from "@/hooks/useCartData";
 import {
   useAddWishlistItem,
-  useRemoveWishlistItem,
+
 } from "@/hooks/useWishlistData";
 import { useProductById } from "@/hooks/useProducts";
 
-const DELIVERY_PERKS = [
-  { icon: Truck, text: "Free delivery on orders above ₹500" },
-  { icon: ShieldCheck, text: "1 year manufacturer warranty" },
-  { icon: RotateCcw, text: "Easy returns & exchanges" },
-];
+const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+
+function formatSpec(value) {
+  if (Array.isArray(value)) return value.map(formatSpec).join(", ");
+  if (value && typeof value === "object") {
+    return Object.entries(value).map(([key, entry]) => key + ": " + formatSpec(entry)).join(", ");
+  }
+  return String(value ?? "Unavailable");
+}
 
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isLoaded, isSignedIn } = useAuth();
   const [quantity, setQuantity] = useState(1);
-  const [pincode, setPincode] = useState("");
+
 
   const { data: product, isLoading, isError, error, refetch } = useProductById(id);
 
   const addToCartMutation = useAddToCart();
   const addToWishlistMutation = useAddWishlistItem();
-  const removeFromWishlistMutation = useRemoveWishlistItem();
+
 
   const handleAddToWishlist = () => {
     if (!isLoaded || !isSignedIn) {
@@ -101,259 +83,83 @@ const ProductDetails = () => {
   }
 
   if (!product) return <ErrorPage status={404} />;
-  let specs = [];
-  if (product.metadata_specs) {
-    specs = Object.entries(product.metadata_specs).map(([label, value]) => ({
-      label,
-      value,
-    }));
+  const specs = Object.entries(product.metadata_specs ?? {});
+  const categoryName = product.category?.replace(/-/g, " ");
+
+  async function shareProduct() {
+    try {
+      if (navigator.share) await navigator.share({ title: product.name, url: window.location.href });
+      else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.success("Product link copied");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") toast.error("Could not share the product link");
+    }
   }
 
   return (
-    <section className="min-h-screen w-full pb-20">
-      {/* Breadcrumb */}
-      <div className="w-full py-3 flex items-center px-16 bg-muted mb-10">
-        <BreadcrumbUse />
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-5 sm:space-y-8 sm:px-6 lg:px-12 lg:py-8">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <Link className="hover:text-primary" to="/">Home</Link><ChevronRight aria-hidden="true" size={14} />
+        <Link className="hover:text-primary" to="/shop">Shop</Link>
+        {categoryName && <><ChevronRight aria-hidden="true" size={14} />
+          <Link className="break-all capitalize hover:text-primary" to={`/shop/${encodeURIComponent(product.category)}`}>{categoryName}</Link></>}
+      </nav>
+
+      <div className="grid min-w-0 items-start gap-6 md:grid-cols-2 md:gap-8 lg:gap-12">
+        <div className="grid min-w-0 place-items-center rounded-xl border bg-card p-5 sm:p-8 md:sticky md:top-[calc(var(--store-nav-height,4rem)+1rem)]">
+          <ProductImage src={product.image_url} alt={product.name || "Product"}
+            className="h-[clamp(13rem,65vw,22rem)] w-full object-contain md:h-[clamp(16rem,38vw,32rem)]" />
+        </div>
+
+        <section className="min-w-0 space-y-5">
+          <header className="space-y-2">
+            {product.brand && <p className="break-words text-sm font-medium text-muted-foreground">{product.brand}</p>}
+            <h1 className="font-sora text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-3xl lg:text-4xl">{product.name}</h1>
+            <p className="text-sm text-muted-foreground">{product.rating_count > 0 ? `${product.rating_count} ratings` : "No ratings yet"}</p>
+          </header>
+          <div className="border-y py-4">
+            <p className="text-2xl font-semibold tabular-nums sm:text-3xl">{product.price == null ? "Price unavailable" : currency.format(product.price)}</p>
+            <p className="text-sm text-muted-foreground">Inclusive of all taxes</p>
+          </div>
+          <div role="group" aria-label="Quantity" className="flex flex-wrap items-center gap-4">
+            <span className="text-sm font-medium">Quantity</span>
+            <div className="flex items-center rounded-md border">
+              <Button variant="ghost" size="icon" aria-label="Decrease quantity" onClick={decreaseQty} disabled={quantity <= 1}><Minus /></Button>
+              <output className="w-8 text-center tabular-nums">{quantity}</output>
+              <Button variant="ghost" size="icon" aria-label="Increase quantity" onClick={increaseQty} disabled={quantity >= 10}><Plus /></Button>
+            </div>
+          </div>
+          <div className="grid gap-2 min-[380px]:grid-cols-2">
+            <Button size="lg" variant="outline" onClick={() => handleAddToCart()} disabled={addToCartMutation.isPending || !Number(product.price)}>Add to cart</Button>
+            <Button size="lg" onClick={() => handleAddToCart(true)} disabled={addToCartMutation.isPending || !Number(product.price)}>Buy now</Button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={handleAddToWishlist} disabled={addToWishlistMutation.isPending}><Heart /> Wishlist</Button>
+            <Button variant="ghost" onClick={shareProduct}><Share2 /> Share</Button>
+          </div>
+          <section className="flex items-start gap-3 rounded-xl border bg-muted/30 p-4">
+            <Truck aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            <div><h2 className="font-semibold">Delivery</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Free delivery on orders of ₹5,000 or more. Delivery is ₹99 below ₹5,000.</p>
+            </div>
+          </section>
+        </section>
       </div>
 
-      {/* Main product section */}
-      <section className="flex gap-12 items-start px-16 max-w-7xl mx-auto">
-        {/* ---------------- Left: Gallery ---------------- */}
-        <div className="w-2/5 shrink-0 sticky top-6 flex flex-col items-center gap-5">
-          <div className="w-full aspect-square rounded-3xl border border-border bg-card flex items-center justify-center p-10">
-            <ProductImage
-              src={product.image_url}
-              alt={product.name}
-              className="w-full h-full object-contain"
-            />
-          </div>
-
-          {/* Thumbnail strip — reuses main image */}
-          <div className="flex gap-3 w-full">
-            {[0, 1, 2, 3].map((i) => (
-              <button
-                key={i}
-                className={cn(
-                  "flex-1 aspect-square rounded-xl border-2 bg-card flex items-center justify-center p-2 transition-colors",
-                  i === 0
-                    ? "border-primary"
-                    : "border-border hover:border-primary/50",
-                )}
-              >
-                <ProductImage
-                  src={product.image_url}
-                  alt={`${product.name} view ${i + 1}`}
-                  className="w-full h-full object-contain opacity-90"
-                />
-              </button>
-            ))}
-          </div>
-
-          <div className="flex gap-2 w-full">
-            <Button
-              variant="outline"
-              className="flex-1 gap-2"
-              onClick={handleAddToWishlist}
-              disabled={addToWishlistMutation.isPending}
-            >
-              {addToWishlistMutation.isPending ? (
-                "Adding..."
-              ) : (
-                <span className="flex items-center gap-2">
-                  <Heart size={18} />
-                  Wishlist
-                </span>
-              )}
-            </Button>
-            <Button variant="outline" className="flex-1 gap-2">
-              <Share2 size={18} />
-              Share
-            </Button>
-          </div>
-        </div>
-
-        {/* ---------------- Right: Info ---------------- */}
-        <div className="w-3/5 flex flex-col">
-          <Badge className="w-fit mb-3 bg-accent text-accent-foreground hover:bg-accent">
-            In Stock
-          </Badge>
-
-          <h1 className="text-4xl font-sora uppercase text-secondary-foreground mb-3 leading-tight">
-            {product.name}
-          </h1>
-
-          <div className="flex items-center gap-3 mb-6">
-            {product.rating_count > 0 ? (
-              <>
-                <div className="bg-secondary px-2 py-1 rounded-md inline-flex items-center gap-1 text-sm">
-                  <span className="font-medium">
-                    {(product.rating_count / 1000).toFixed(1)}
-                  </span>
-                  <Star size={14} className="fill-green-700 text-green-700" />
-                </div>
-                <span className="text-sm text-muted-foreground">
-                  {Number(product.rating_count).toString()} ratings
-                </span>
-              </>
-            ) : (
-              <span className="text-sm text-muted-foreground">
-                No ratings yet
-              </span>
-            )}
-          </div>
-
-          {/* Price */}
-          <div id="price" className="flex items-end gap-2 mb-1">
-            <span className="text-4xl font-bold text-secondary-foreground">
-              ₹{Number(product.price).toString()}
-            </span>
-          </div>
-          <p className="text-sm text-muted-foreground mb-6">
-            Inclusive of all taxes
-          </p>
-
-          <Separator className="mb-6" />
-
-          {/* Quantity */}
-          <div className="mb-6">
-            <Label className="text-base font-semibold mb-3 block">
-              Quantity
-            </Label>
-            <div className="flex items-center gap-3 w-fit border border-border rounded-xl p-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-lg h-8 w-8"
-                onClick={decreaseQty}
-                disabled={quantity <= 1}
-              >
-                <Minus size={16} />
-              </Button>
-              <span className="w-8 text-center font-medium">{quantity}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-lg h-8 w-8"
-                onClick={increaseQty}
-                disabled={quantity >= 10}
-              >
-                <Plus size={16} />
-              </Button>
+      <section className="min-w-0 rounded-xl border bg-card p-4 sm:p-6">
+        <h2 className="font-sora text-lg font-semibold">Product information</h2>
+        <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
+          {[[ "Brand", product.brand ], [ "Category", categoryName ], ...specs].map(([label, value], index) => (
+            <div key={index} className="grid min-w-0 gap-1 border-t py-3 text-sm [overflow-wrap:anywhere] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-medium">{formatSpec(value)}</dd>
             </div>
-          </div>
-
-          {/* CTAs */}
-          <div className="flex gap-3 mb-8">
-            <Button
-              variant="outline"
-              size="lg"
-              className="flex-1"
-              onClick={() => handleAddToCart()}
-              disabled={addToCartMutation.isPending}
-            >
-              {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
-            </Button>
-            <Button
-              variant="default"
-              size="lg"
-              className="flex-1"
-              onClick={() => handleAddToCart(true)}
-              disabled={addToCartMutation.isPending}
-            >
-              Buy Now
-            </Button>
-          </div>
-
-          {/* Delivery */}
-          <div id="address" className="w-full mb-8">
-            <h2 className="text-xl font-semibold mb-3">Delivery Details</h2>
-            <FieldGroup>
-              <Field>
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="text"
-                    className="w-1/3"
-                    placeholder="Enter PIN Code"
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value)}
-                  />
-                  <Button variant="default" size="lg">
-                    Check
-                  </Button>
-                </div>
-              </Field>
-            </FieldGroup>
-
-            <div className="flex flex-col gap-2.5 mt-4">
-              {DELIVERY_PERKS.map(({ icon: Icon, text }) => (
-                <div
-                  key={text}
-                  className="flex items-center gap-2.5 text-sm text-muted-foreground"
-                >
-                  <Icon size={16} className="text-primary shrink-0" />
-                  {text}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <Separator className="mb-6" />
-
-          {/* Product Info */}
-          <div className="mb-2">
-            <h2 className="text-xl font-semibold mb-3">Product Information</h2>
-            <ul className="flex flex-col gap-3">
-              <li className="flex justify-between border-b border-border pb-2">
-                <span className="text-muted-foreground">Brand</span>
-                <span className="font-medium text-secondary-foreground capitalize">
-                  {product.brand}
-                </span>
-              </li>
-              <li className="flex justify-between border-b border-border pb-2">
-                <span className="text-muted-foreground">Category</span>
-                <span className="font-medium text-secondary-foreground capitalize">
-                  {product.category?.replace(/-/g, " ")}
-                </span>
-              </li>
-            </ul>
-          </div>
-        </div>
+          ))}
+        </dl>
       </section>
-
-      {/* ---------------- Description / Specs Accordion ---------------- */}
-      <section className="px-16 max-w-7xl mx-auto mt-14">
-        {specs.length > 0 && (
-          <Accordion
-            type="multiple"
-            defaultValue={["specs"]}
-            className="w-full"
-          >
-            <AccordionItem value="specs">
-              <AccordionTrigger className="text-xl font-semibold">
-                Specifications
-              </AccordionTrigger>
-              <AccordionContent>
-                <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-                  {specs.map((spec) => (
-                    <div
-                      key={spec.label}
-                      className="flex justify-between border-b border-border py-2 text-sm"
-                    >
-                      <span className="text-muted-foreground">
-                        {spec.label}
-                      </span>
-                      <span className="font-medium text-secondary-foreground">
-                        {spec.value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        )}
-      </section>
-    </section>
+    </main>
   );
 };
 
