@@ -194,8 +194,8 @@ const Payment = () => {
   };
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-background px-4 py-10 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-4xl rounded-xl border bg-card p-6 shadow-sm">
+    <main className="min-h-[calc(100vh-5rem)] bg-background px-3 py-5 sm:px-6 sm:py-8 lg:px-12">
+      <div className="mx-auto max-w-4xl rounded-xl border bg-card p-3 [overflow-wrap:anywhere] sm:p-6">
         <div className="mb-6">
           <p className="text-sm font-medium uppercase tracking-wider text-primary">
             Payment
@@ -205,7 +205,7 @@ const Payment = () => {
           </h1>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-6">
           <div className="space-y-5">
             <div className="rounded-lg border p-4">
               <div className="flex items-center gap-3">
@@ -256,7 +256,7 @@ const Payment = () => {
             </div>
           </div>
 
-          <div className="rounded-lg border bg-muted/20 p-5">
+          <div className="min-w-0 rounded-lg border bg-muted/20 p-3 sm:p-5">
             <div className="mb-4 flex items-center gap-2 text-primary">
               <ShieldCheck className="size-4" />
               <span className="font-medium">Secure payment</span>
@@ -290,7 +290,7 @@ const Payment = () => {
                   Pay securely using Razorpay standard checkout.
                 </p>
                 <Button
-                  className="w-full"
+                  className="min-h-11 w-full whitespace-normal"
                   onClick={handleOrderPlace}
                   disabled={isProcessing || createOrderMutation.isPending}
                 >

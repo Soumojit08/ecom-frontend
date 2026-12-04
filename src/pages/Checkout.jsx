@@ -181,7 +181,7 @@ const Checkout = () => {
   }
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-background px-4 py-8 sm:px-8 lg:px-12">
+    <main className="min-h-[calc(100vh-5rem)] bg-background px-4 py-5 sm:px-6 sm:py-8 lg:px-12">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8">
           <p className="mb-1 text-sm font-medium uppercase tracking-wider text-primary">
@@ -192,13 +192,13 @@ const Checkout = () => {
           </h1>
         </div>
 
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.5fr)_340px]">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(13rem,30%)] md:gap-x-6 lg:gap-x-10">
           {/* Main column */}
-          <section className="space-y-8">
+          <section className="min-w-0 space-y-5 [overflow-wrap:anywhere] sm:space-y-8">
             {/* Stepper */}
-            <div className="flex items-center gap-3 border-b pb-6">
+            <div aria-label="Checkout progress" className="grid grid-cols-3 gap-2 border-b pb-4 sm:pb-6">
               {steps.map(({ id, label }, i) => (
-                <div key={id} className="flex items-center gap-3">
+                <div key={id} aria-current={step === id ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-1.5 text-center lg:flex-row lg:gap-2">
                   <div
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-medium ${
                       step >= id
@@ -214,7 +214,7 @@ const Checkout = () => {
                     {label}
                   </span>
                   {i !== steps.length - 1 && (
-                    <div className="h-px w-10 bg-border ml-2" />
+                    <div className="hidden h-px flex-1 bg-border lg:block" />
                   )}
                 </div>
               ))}
@@ -263,7 +263,7 @@ const Checkout = () => {
                             : "border-border hover:border-primary/40"
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-medium">
                             {address.label || "Address"}
                           </span>
@@ -295,7 +295,7 @@ const Checkout = () => {
                 )}
 
                 {showAddressForm && (
-                  <div className="space-y-4 rounded-lg border p-5">
+                  <div className="space-y-4 rounded-lg border p-3 sm:p-5">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <Label htmlFor="name">Full name</Label>
@@ -324,7 +324,7 @@ const Checkout = () => {
                       />
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       <div className="space-y-1.5">
                         <Label htmlFor="city">City</Label>
                         <Input
@@ -351,7 +351,7 @@ const Checkout = () => {
                       </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 pt-1">
+                    <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:justify-end">
                       {addresses.length > 0 && (
                         <Button
                           variant="outline"
@@ -480,7 +480,7 @@ const Checkout = () => {
                     {items.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-4"
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"
                       >
                         <div>
                           <p className="font-medium">{item.name}</p>
@@ -498,40 +498,11 @@ const Checkout = () => {
               </div>
             )}
 
-            {/* Nav buttons */}
-            <div className="flex items-center justify-between gap-3 border-t pt-6">
-              <Button
-                variant="outline"
-                onClick={prevStep}
-                disabled={step === 1}
-              >
-                <ArrowLeft className="size-4" />
-                Back
-              </Button>
-
-              {step < 3 ? (
-                <Button
-                  onClick={nextStep}
-                  disabled={step === 1 && !canContinueFromAddress}
-                >
-                  Continue
-                </Button>
-              ) : (
-                <Button
-                  onClick={handlePlaceOrder}
-                  disabled={createOrderMutation.isPending}
-                >
-                  {createOrderMutation.isPending
-                    ? "Placing order..."
-                    : "Place order"}
-                </Button>
-              )}
-            </div>
           </section>
 
           {/* Summary column */}
-          <aside className="lg:sticky lg:top-6">
-            <div className="rounded-lg border p-6">
+          <aside className="min-w-0 md:sticky md:top-[calc(var(--store-nav-height,4rem)+1rem)] md:col-start-2 md:row-span-2 md:row-start-1">
+            <div className="rounded-lg border p-4 lg:p-6">
               <h2 className="font-sora text-xl font-semibold">Order summary</h2>
 
               <div className="mt-5 space-y-3 text-sm">
@@ -564,6 +535,35 @@ const Checkout = () => {
               </div>
             </div>
           </aside>
+            {/* Nav buttons */}
+            <div className="grid grid-cols-2 gap-3 border-t pt-4 [&>button]:min-h-11 sm:flex sm:justify-between md:col-start-1">
+              <Button
+                variant="outline"
+                onClick={prevStep}
+                disabled={step === 1}
+              >
+                <ArrowLeft className="size-4" />
+                Back
+              </Button>
+
+              {step < 3 ? (
+                <Button
+                  onClick={nextStep}
+                  disabled={step === 1 && !canContinueFromAddress}
+                >
+                  Continue
+                </Button>
+              ) : (
+                <Button
+                  onClick={handlePlaceOrder}
+                  disabled={createOrderMutation.isPending}
+                >
+                  {createOrderMutation.isPending
+                    ? "Placing order..."
+                    : "Place order"}
+                </Button>
+              )}
+            </div>
         </div>
       </div>
     </main>
