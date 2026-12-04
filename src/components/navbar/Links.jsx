@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import Logo from "/logo.svg";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
 
 const Links = () => {
+  const { isAdmin } = useAdminAccess();
+
   return (
     <div className="flex items-center gap-18">
       <Link to="/" className="flex shrink-0 items-center">
@@ -41,6 +44,16 @@ const Links = () => {
             Contact
           </Link>
         </li>
+        {isAdmin && (
+          <li>
+            <Link
+              to="/admin-dashboard"
+              className="transition-colors hover:text-accent-foreground"
+            >
+              Admin
+            </Link>
+          </li>
+        )}
       </ul>
     </div>
   );

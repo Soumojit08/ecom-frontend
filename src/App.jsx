@@ -9,6 +9,7 @@ import { Toaster } from "react-hot-toast";
 import ProductDetails from "./components/shop/ProductDetails";
 import AddProduct from "./components/admin/AddProduct";
 import ProtectedRoute from "./auth/ProtectedRoutes";
+import AdminRoute from "./auth/AdminRoute";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Wishlist from "./pages/Wishlist";
@@ -32,8 +33,10 @@ function App() {
         <Route path="/pc-builder" element={<PCBuilder />} />
         <Route path="/contact" element={<Contact />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="/admin-dashboard" element={<AdminDashboard />} />
-          <Route path="/add-product" element={<AddProduct />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+            <Route path="/add-product" element={<AddProduct />} />
+          </Route>
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/payment" element={<Payment />} />

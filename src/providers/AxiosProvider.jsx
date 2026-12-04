@@ -8,6 +8,8 @@ const AxiosProvider = ({ children }) => {
   useEffect(() => {
     const interceptor = axiosInstance.interceptors.request.use(
       async (config) => {
+        if (config.headers.has("Authorization")) return config;
+
         const token = await getToken();
 
         if (token) {
