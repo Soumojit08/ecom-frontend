@@ -118,7 +118,7 @@ const AppSidebar = ({ active, setActive }) => {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg">
               <UserButton />
-              <span>{user.fullName}</span>
+              <span>{user?.fullName}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

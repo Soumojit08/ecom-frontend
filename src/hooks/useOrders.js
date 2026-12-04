@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getOrders } from "@/api/orders.api";
+import { useAuth } from "@clerk/react";
+import { getAdminOrders, getOrders } from "@/api/orders.api";
 import { cartKeys } from "@/hooks/useCartData";
 import axiosInstance from "@/lib/axios";
 import toast from "react-hot-toast";
@@ -8,15 +9,17 @@ export const orderKeys = {
   all: ["orders"],
 };
 
-export const useOrders = ({ enabled = true } = {}) =>
-  useQuery({
-    queryKey: orderKeys.all,
+export const useOrders = ({ enabled = true } = {}) => {
+  const { sessionId } = useAuth();
+  return useQuery({
+    queryKey: [...orderKeys.all, "customer", sessionId],
     queryFn: getOrders,
-    enabled,
+    enabled: enabled && Boolean(sessionId),
     retry: 1,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
   });
+};
 
 export const createOrder = async (payload) => {
   const response = await axiosInstance.post("/api/orders", payload);
@@ -38,5 +41,17 @@ export const useCreateOrder = () => {
     onError: (error) => {
       toast.error(error?.response?.data?.msg ?? "Could not place the order");
     },
+  });
+};
+
+export const useAdminOrders = (page, search = "") => {
+  const { sessionId } = useAuth();
+  return useQuery({
+    queryKey: [...orderKeys.all, "admin", sessionId, page, search],
+    queryFn: ({ signal }) => getAdminOrders(page, search, signal),
+    placeholderData: (previous, query) => query?.queryKey[2] === sessionId ? previous : undefined,
+    enabled: Boolean(sessionId),
+    staleTime: 30_000,
+    retry: 1,
   });
 };

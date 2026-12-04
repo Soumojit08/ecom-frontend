@@ -20,7 +20,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith("/admin-dashboard");
+  const isAdminRoute = location.pathname.startsWith("/admin-dashboard") || /^\/admin\/orders\/?$/i.test(location.pathname);
 
   return (
     <>
@@ -35,6 +35,7 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AdminRoute />}>
+            <Route path="/admin/orders" element={<AdminDashboard ordersPage />} />
             <Route path="/admin-dashboard" element={<AdminDashboard />} />
             <Route path="/add-product" element={<AddProduct />} />
           </Route>

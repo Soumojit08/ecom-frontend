@@ -1,6 +1,7 @@
 import ErrorPage from "@/pages/ErrorPage";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import {
   Accordion,
@@ -30,7 +31,8 @@ const formatPrice = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(Number(value || 0));
 
 const formatDate = (date) =>
@@ -196,13 +198,11 @@ const OrderRow = ({ order }) => {
                   <div className="min-w-0">
                     <p className="font-medium">{item.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      {formatPrice(item.price)} × {item.quantity}
+                      {formatPrice(Number(item.price) / item.quantity)} × {item.quantity}
                     </p>
                   </div>
                   <p className="shrink-0 font-medium">
-                    {formatPrice(
-                      Number(item.price || 0) * Number(item.quantity || 0),
-                    )}
+                    {formatPrice(item.price)}
                   </p>
                 </li>
               ))}
@@ -300,7 +300,7 @@ const Orders = () => {
 
   const filtersActive = status !== "all" || query.trim() !== "";
   const allOpen =
-    visibleOrders.length > 0 && open.length >= visibleOrders.length;
+    visibleOrders.length > 0 && visibleOrders.every(order => open.includes(String(order.id)));
 
   const clearFilters = () => {
     setStatus("all");
@@ -319,10 +319,7 @@ const Orders = () => {
             title="No orders yet"
             description="Orders you place will show up here."
             action={
-              <Button asChild>
-                {/* Swap for <Link to="/"> if you use react-router */}
-                <a href="/">Start shopping</a>
-              </Button>
+              <Button nativeButton={false} render={<Link to="/shop" />}>Start shopping</Button>
             }
           />
         ) : (
@@ -404,7 +401,7 @@ const Orders = () => {
               />
             ) : (
               <Accordion
-                type="multiple"
+                multiple
                 value={open}
                 onValueChange={setOpen}
                 className="space-y-8"

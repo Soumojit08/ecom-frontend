@@ -4,7 +4,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Analytics from "./admin/Analytics";
 import Products from "./admin/Products";
 import Orders from "./admin/Orders";
@@ -21,8 +21,14 @@ const Delivery = () => {
   );
 };
 
-const AdminDashboard = () => {
-  const [active, setActive] = useState("analytics");
+const AdminDashboard = ({ ordersPage = false }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const active = ordersPage ? "orders" : location.state?.section ?? "analytics";
+  function setActive(section) {
+    if (section === "orders") navigate("/admin/orders");
+    else navigate("/admin-dashboard", { state: { section } });
+  }
 
   const renderPage = () => {
     switch (active) {

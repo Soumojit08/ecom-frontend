@@ -75,9 +75,15 @@ const Products = ({ onAdd }) => {
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="font-sora text-2xl font-semibold tracking-tight">
-          Products
-        </h1>
+        <div>
+          <h1 className="font-sora text-2xl font-semibold tracking-tight">
+            Products
+          </h1>
+          <p className="text-sm text-muted-foreground mt-2">
+            Manage your products, add new ones, and edit or remove existing
+            products.
+          </p>
+        </div>
         <Button className="rounded-sm" onClick={onAdd}>
           <Plus /> Add product
         </Button>
