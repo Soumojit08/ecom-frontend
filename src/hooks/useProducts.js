@@ -12,7 +12,7 @@ export const productKeys = {
 export const useProducts = (filters = {}) =>
   useQuery({
     queryKey: productKeys.list(filters),
-    queryFn: () => getProducts(filters),
+    queryFn: ({ signal }) => getProducts(filters, signal),
     staleTime: 60_000,
   });
 

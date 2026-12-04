@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import ProductSearch from "@/components/navbar/Search";
 import BreadcrumbUse from "@/components/shop/Breadcrumb";
@@ -9,15 +8,23 @@ import { useProducts } from "@/hooks/useProducts";
 
 export default function Shop() {
   const { category } = useParams();
-  const [params] = useSearchParams();
-  const query = useProducts({ category, search: params.get("search") ?? "" });
-  const catalogue = query.data ?? [];
-  const [selected, setSelected] = useState({ category: [], brand: [] });
-  const [price, setPrice] = useState(null);
-  const ceiling = Math.max(100000, ...catalogue.map(item => Math.ceil(Number(item.price) / 1000) * 1000));
-  const products = catalogue.filter(item =>
-    Object.entries(selected).every(([field, values]) => !values.length || values.includes(item[field])) &&
-    (!price || (Number(item.price) >= price[0] && Number(item.price) <= price[1])));
+  const [params, setParams] = useSearchParams();
+  const filters = new URLSearchParams(params);
+  if (category) filters.set("department", category);
+  else filters.delete("department");
+  const query = useProducts(filters.toString());
+  const { facets = {}, ceiling = 100000 } = query.data ?? {};
+  const selected = { category: params.getAll("category"), brand: params.getAll("brand") };
+  const price = [Number(params.get("min") ?? 0), Number(params.get("max") ?? ceiling)];
+  function update(changes) {
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    for (const [field, values] of Object.entries(changes)) {
+      next.delete(field);
+      for (const value of [].concat(values)) next.append(field, value);
+    }
+    setParams(next);
+  }
   return (
     <SidebarProvider className="min-h-0">
       <Sidebar collapsible="offcanvas" mobileClassName="shadow-none" className="top-[var(--store-nav-height)] bottom-0 h-auto">
@@ -26,8 +33,8 @@ export default function Shop() {
           <SidebarTrigger className="md:hidden" aria-label="Close filters" />
         </SidebarHeader>
         <SidebarContent>
-          <Filters catalogue={catalogue} selected={selected} setSelected={setSelected}
-            price={price ?? [0, ceiling]} setPrice={setPrice} ceiling={ceiling} />
+          <Filters facets={facets} selected={selected} setSelected={fn => update(fn(selected))}
+            price={price} setPrice={([min, max]) => update({ min, max })} ceiling={ceiling} />
         </SidebarContent>
       </Sidebar>
       <SidebarInset className="min-w-0">
@@ -37,7 +44,7 @@ export default function Shop() {
         </header>
         <div className="space-y-3 p-3 sm:p-4">
           <ProductSearch className="md:hidden" />
-          <Products products={products} query={query} />
+          <Products query={query} sort={params.get("sort") ?? "featured"} onSort={sort => update({ sort })} onPage={page => { update({ page }); window.scrollTo(0, 0); }} />
         </div>
       </SidebarInset>
     </SidebarProvider>

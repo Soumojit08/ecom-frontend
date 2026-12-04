@@ -1,62 +1,14 @@
-import { useState } from "react";
-import { Button } from "../ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-const Sorting = ({ count }) => {
-  const [byRecommended, setByRecommended] = useState(true);
-  const [byNewest, setByNewest] = useState(false);
-  const [byPriceHighToLow, setByPriceHighToLow] = useState(false);
-  const [byPriceLowToHigh, setByPriceLowToHigh] = useState(false);
-
+export default function Sorting({ count, sort, onSort }) {
   return (
-    <div className="flex flex-1 flex-wrap justify-between items-center gap-2">
-      <h3 className="text-sm text-muted-foreground">
-        {count} {count === 1 ? "product" : "products"}
-      </h3>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={<Button variant="outline">Sort By : Featured</Button>}
-        />
-        <DropdownMenuContent className="w-60">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Select</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
-              checked={byRecommended}
-              onCheckedChange={setByRecommended}
-            >
-              Recommended
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              checked={byNewest}
-              onCheckedChange={setByNewest}
-            >
-              Newest
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              checked={byPriceHighToLow}
-              onCheckedChange={setByPriceHighToLow}
-            >
-              Price : High to Low
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              checked={byPriceLowToHigh}
-              onCheckedChange={setByPriceLowToHigh}
-            >
-              Price : Low to High
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className="text-sm text-muted-foreground">{count} {count === 1 ? "product" : "products"}</span>
+      <select aria-label="Sort products" value={sort} onChange={event => onSort(event.target.value)}
+        className="rounded-md border bg-background px-3 py-2 text-sm">
+        <option value="featured">Recommended</option>
+        <option value="newest">Newest</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
     </div>
   );
-};
-
-export default Sorting;
+}

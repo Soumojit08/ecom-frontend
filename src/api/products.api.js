@@ -1,34 +1,8 @@
 import axiosInstance from "@/lib/axios";
 
-export const getProducts = async ({ category, search } = {}) => {
-  const response = await axiosInstance.get("/api/get-product");
-  const items = response.data?.data ?? [];
-
-  const normalizedCategory = category?.trim().toLowerCase();
-  const normalizedSearch = search?.trim().toLowerCase();
-
-  return items.filter((product) => {
-    const matchesCategory =
-      !normalizedCategory ||
-      String(product.category ?? "")
-        .trim()
-        .toLowerCase() === normalizedCategory;
-
-    const haystack = [
-      product.name,
-      product.brand,
-      product.category,
-      product.description,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-
-    const matchesSearch =
-      !normalizedSearch || haystack.includes(normalizedSearch);
-
-    return matchesCategory && matchesSearch;
-  });
+export const getProducts = async (filters, signal) => {
+  const { data } = await axiosInstance.get("/api/get-product", { params: new URLSearchParams(filters), signal });
+  return data;
 };
 
 export const getProductById = async (id) => {

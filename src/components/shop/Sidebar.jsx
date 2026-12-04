@@ -4,12 +4,12 @@ import { Checkbox } from "../ui/checkbox";
 import { Slider } from "../ui/slider";
 import { SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from "../ui/sidebar";
 
-export default function Filters({ catalogue, selected, setSelected, price, setPrice, ceiling }) {
+export default function Filters({ facets, selected, setSelected, price, setPrice, ceiling }) {
   const [expanded, setExpanded] = useState(false);
   return (
     <div className="divide-y px-2 pb-6">
       {["category", "brand"].map(field => {
-        const options = [...new Set([...catalogue.map(item => item[field]).filter(Boolean), ...selected[field]])].sort();
+        const options = [...new Set([...(facets[field] ?? []), ...selected[field]])].sort();
         const visible = field === "brand" && !expanded ? options.slice(0, 5) : options;
         return <SidebarGroup key={field}>
           <SidebarGroupLabel className="capitalize">{field}</SidebarGroupLabel>
