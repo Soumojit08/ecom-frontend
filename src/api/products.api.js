@@ -1,5 +1,10 @@
 import axiosInstance from "@/lib/axios";
 
+export const getProductSuggestions = async (q, signal) => {
+  const { data } = await axiosInstance.get("/api/get-product/suggestions", { params: { q }, signal });
+  return data.data;
+};
+
 export const getProducts = async (filters, signal) => {
   const { data } = await axiosInstance.get("/api/get-product", { params: new URLSearchParams(filters), signal });
   return data;

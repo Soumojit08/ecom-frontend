@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { addProduct, getAdminCategories, getAdminProducts, getProductById, getProducts, removeProduct, updateProduct } from "@/api/products.api";
+import { addProduct, getAdminCategories, getAdminProducts, getProductById, getProducts, getProductSuggestions, removeProduct, updateProduct } from "@/api/products.api";
 import { orderKeys } from "./useOrders";
 import toast from "react-hot-toast";
 
@@ -23,6 +23,14 @@ export const useProductById = (id) =>
     queryFn: () => getProductById(id),
     staleTime: 60_000,
   });
+
+export const useProductSuggestions = (term) => useQuery({
+  queryKey: [...productKeys.all, "suggestions", term],
+  queryFn: ({ signal }) => getProductSuggestions(term, signal),
+  enabled: term.length >= 2,
+  staleTime: 60_000,
+  retry: false,
+});
 
 export const useAdminProducts = (params) =>
   useQuery({
