@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { addProduct, getProductById, getProducts } from "@/api/products.api";
+import { addProduct, getAdminCategories, getAdminProducts, getProductById, getProducts, removeProduct, updateProduct } from "@/api/products.api";
 import toast from "react-hot-toast";
 
 export const productKeys = {
@@ -23,17 +23,35 @@ export const useProductById = (id) =>
     staleTime: 60_000,
   });
 
-export const useAddProduct = () => {
-  const queryClient = useQueryClient();
+export const useAdminProducts = (params) =>
+  useQuery({
+    queryKey: [...productKeys.all, "admin", params],
+    queryFn: ({ signal }) => getAdminProducts(params, signal),
+  });
 
+export const useAdminCategories = () => useQuery({
+  queryKey: [...productKeys.all, "admin-categories"],
+  queryFn: getAdminCategories,
+  staleTime: 60_000,
+});
+
+const useProductMutation = (mutationFn, message) => {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: addProduct,
+    mutationFn,
     onSuccess: () => {
-      toast.success("Product added");
-      queryClient.invalidateQueries({ queryKey: productKeys.all });
+      toast.success(message);
+      for (const queryKey of [productKeys.all, ["cart"], ["wishlist"]]) {
+        queryClient.invalidateQueries({ queryKey });
+      }
     },
-    onError: () => {
-      toast.error("Failed adding product");
-    },
+    onError: (error) => toast.error(error.response?.data?.msg ?? "Could not save the catalogue change"),
   });
 };
+
+export const useSaveProduct = (id) => useProductMutation(
+  id ? (payload) => updateProduct(id, payload) : addProduct,
+  id ? "Product updated" : "Product added",
+);
+
+export const useRemoveProduct = () => useProductMutation(removeProduct, "Product removed");

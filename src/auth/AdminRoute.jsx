@@ -4,9 +4,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { useAdminAccess } from "@/hooks/useAdminAccess";
 
 const AdminRoute = () => {
-  const { isPending, isFetching, isError, error, isAdmin, refetch } = useAdminAccess();
+  const { isPending, isFetching, isFetchedAfterMount, isError, error, isAdmin, refetch } = useAdminAccess();
 
-  if (isFetching || isPending) {
+  if (isPending || (isFetching && !isFetchedAfterMount)) {
     return (
       <div className="flex justify-center p-8" role="status">
         <Spinner />

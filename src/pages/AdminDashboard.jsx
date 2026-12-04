@@ -29,7 +29,7 @@ const AdminDashboard = () => {
       case "analytics":
         return <Analytics />;
       case "products":
-        return <Products />;
+        return <Products onAdd={() => setActive("add-product")} />;
       case "orders":
         return <Orders />;
       case "users":

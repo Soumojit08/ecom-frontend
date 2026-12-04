@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { PackagePlus, RotateCcw } from "lucide-react";
-import { useAddProduct } from "@/hooks/useProducts";
+import { useSaveProduct } from "@/hooks/useProducts";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import {
@@ -43,21 +43,31 @@ const initialForm = {
   ratingCount: "",
   metadataSpecs: "",
 };
-const previewImageUrl = "https://placehold.net/600x400.png";
+const formFor = (product) => product ? {
+  name: product.name ?? "",
+  brand: product.brand ?? "",
+  category: product.category ?? "",
+  price: product.price ?? "",
+  ratingCount: product.rating_count ?? "",
+  metadataSpecs: product.metadata_specs == null ? "" : JSON.stringify(product.metadata_specs, null, 2),
+} : initialForm;
 
-const AddProduct = () => {
-  const [form, setForm] = useState(initialForm);
+const AddProduct = ({ product, onClose }) => {
+  const [form, setForm] = useState(() => formFor(product));
   const [imageFile, setImageFile] = useState(null);
   const imageInputRef = useRef(null);
-  const mutation = useAddProduct();
+  const mutation = useSaveProduct(product?.id);
+  const [previewUrl, setPreviewUrl] = useState("");
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   const updateField = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
   };
 
   const resetForm = () => {
-    setForm(initialForm);
+    setForm(formFor(product));
     setImageFile(null);
+    setPreviewUrl("");
     if (imageInputRef.current) {
       imageInputRef.current.value = "";
     }
@@ -108,7 +118,7 @@ const AddProduct = () => {
       return;
     }
 
-    if (!imageFile) {
+    if (!imageFile && !product) {
       toast.error("Select a product image");
       return;
     }
@@ -120,10 +130,10 @@ const AddProduct = () => {
     payload.append("price", String(parsedPrice));
     payload.append("rating_count", parsedRating ?? "");
     payload.append("metadata_specs", JSON.stringify(metadataSpecs));
-    payload.append("image", imageFile);
+    if (imageFile) payload.append("image", imageFile);
 
     mutation.mutate(payload, {
-      onSuccess: resetForm,
+      onSuccess: onClose ?? resetForm,
     });
   };
 
@@ -139,7 +149,7 @@ const AddProduct = () => {
         : "Price",
     rating_count:
       form.ratingCount === "" ? null : Number(form.ratingCount),
-    image_url: previewImageUrl,
+    image_url: previewUrl || product?.image_url,
     description: form.brand.trim() || "Brand",
   };
 
@@ -153,10 +163,10 @@ const AddProduct = () => {
               Inventory
             </Badge>
             <h1 className="font-sora text-2xl font-semibold tracking-tight">
-              Add new product
+              {product ? "Edit product" : "Add new product"}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Create a new product and publish it to the store catalogue.
+              {product ? product.name : "Create a new product and publish it to the store catalogue."}
             </p>
           </div>
         </div>
@@ -216,7 +226,7 @@ const AddProduct = () => {
                           <SelectValue placeholder="Select a category" />
                         </SelectTrigger>
                         <SelectContent>
-                          {categories.map((category) => (
+                          {Array.from(new Set([form.category, ...categories].filter(Boolean))).map((category) => (
                             <SelectItem key={category} value={category}>
                               {category}
                             </SelectItem>
@@ -262,15 +272,17 @@ const AddProduct = () => {
                     </Field>
 
                     <Field>
-                      <FieldLabel htmlFor="product-image">Product image *</FieldLabel>
+                      <FieldLabel htmlFor="product-image">{product ? "Replace image" : "Product image *"}</FieldLabel>
                       <Input
                         id="product-image"
                         ref={imageInputRef}
                         type="file"
                         accept="image/*"
-                        onChange={(event) =>
-                          setImageFile(event.target.files?.[0] ?? null)
-                        }
+                        onChange={(event) => {
+                          const file = event.target.files?.[0] ?? null;
+                          setImageFile(file);
+                          setPreviewUrl(file ? URL.createObjectURL(file) : "");
+                        }}
                         disabled={mutation.isPending}
                       />
                     </Field>
@@ -302,15 +314,15 @@ const AddProduct = () => {
                   type="button"
                   variant="outline"
                   size="lg"
-                  onClick={resetForm}
+                  onClick={onClose ?? resetForm}
                   disabled={mutation.isPending}
                 >
                   <RotateCcw />
-                  Clear
+                  {product ? "Cancel" : "Clear"}
                 </Button>
                 <Button type="submit" size="lg" disabled={mutation.isPending}>
                   <PackagePlus />
-                  {mutation.isPending ? "Adding product..." : "Add product"}
+                  {mutation.isPending ? "Saving..." : product ? "Save changes" : "Add product"}
                 </Button>
               </CardFooter>
             </Card>
