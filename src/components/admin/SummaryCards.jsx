@@ -1,30 +1,30 @@
 import { CircleDollarSign, ClipboardList, Package, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
-const SummaryCards = () => {
+const SummaryCards = ({ data }) => {
   const summaryCards = [
     {
-      label: "Total revenue",
-      value: "₹0",
-      change: "This month",
+      label: "Net collected revenue",
+      value: data.netRevenue === null ? "Awaiting reconciliation" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(data.netRevenue),
+      change: "All time",
       icon: CircleDollarSign,
     },
     {
       label: "Total orders",
-      value: "0",
-      change: "This month",
+      value: data.total.toLocaleString("en-IN"),
+      change: "All time",
       icon: ClipboardList,
     },
     {
       label: "Products",
-      value: "0",
+      value: data.products.toLocaleString("en-IN"),
       change: "In catalogue",
       icon: Package,
     },
     {
-      label: "Customers",
-      value: "0",
-      change: "Registered users",
+      label: "Users",
+      value: data.users?.toLocaleString("en-IN") ?? "Unavailable",
+      change: "Registered accounts",
       icon: Users,
     },
   ];

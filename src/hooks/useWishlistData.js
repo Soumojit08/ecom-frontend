@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   addWishlistItem,
@@ -10,15 +11,17 @@ export const wishlistKeys = {
   all: ["wishlist"],
 };
 
-export const useWishlistData = ({ enabled = true } = {}) =>
-  useQuery({
-    queryKey: wishlistKeys.all,
+export const useWishlistData = ({ enabled = true } = {}) => {
+  const { sessionId } = useAuth();
+  return useQuery({
+    queryKey: [...wishlistKeys.all, sessionId],
     queryFn: getWishlistData,
-    enabled,
+    enabled: enabled && Boolean(sessionId),
     staleTime: 30_000,
     retry: 1,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
+};
 
 export const useAddWishlistItem = () => {
   const queryClient = useQueryClient();

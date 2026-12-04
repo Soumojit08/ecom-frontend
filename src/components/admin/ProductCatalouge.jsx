@@ -1,25 +1,27 @@
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
-const ProductCatalouge = () => {
+const ProductCatalouge = ({ products }) => {
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle>Catalogue Status</CardTitle>
+        <CardTitle>Top products</CardTitle>
         <span className="flex">
-          <h6>Manage your available products</h6>
+          <h6>All-time units ordered</h6>
         </span>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">Published products</span>
-          <span className="font-medium">0</span>
-        </div>
-        <div className="h-2 rounded-full bg-muted">
-          <div className="h-full w-0 rounded-full bg-primary" />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Add products to start tracking your catalogue performance.
-        </p>
+        {products.map(product => (
+          <div key={product.id}>
+            <div className="mb-1 flex items-center justify-between gap-3 text-sm">
+              <span className="text-muted-foreground">{product.name || `Product #${product.id}`}</span>
+              <span className="font-medium">{product.units}</span>
+            </div>
+            <div aria-hidden="true" className="h-2 rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${product.units / products[0].units * 100}%` }} />
+            </div>
+          </div>
+        ))}
+        {!products.length && <p className="text-sm text-muted-foreground">No products ordered yet.</p>}
       </CardContent>
     </Card>
   );

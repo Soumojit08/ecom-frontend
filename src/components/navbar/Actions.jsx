@@ -5,6 +5,8 @@ import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { Show, SignInButton, UserButton } from "@clerk/react";
 import { useAuth } from "@clerk/react";
+import useWishList from "@/hooks/useWishList";
+import { useWishlistData } from "@/hooks/useWishlistData";
 import useCart from "@/hooks/useCart";
 import { useCartData } from "@/hooks/useCartData";
 
@@ -16,13 +18,16 @@ const Actions = () => {
 
   const { data: cart } = useCartData({ enabled: isLoaded && isSignedIn });
 
+  const { data: wishlist } = useWishlistData({ enabled: isLoaded && isSignedIn });
+  const setWishlist = useWishList(state => state.setWishlist);
   useEffect(() => {
-    if (cart !== undefined) setCart(cart);
-  }, [cart, setCart]);
+    setWishlist(wishlist ?? []);
+  }, [wishlist, setWishlist]);
 
   useEffect(() => {
-    if (isLoaded && !isSignedIn) clearCart();
-  }, [clearCart, isLoaded, isSignedIn]);
+    if (cart) setCart(cart);
+    else clearCart();
+  }, [cart, setCart, clearCart]);
 
   return (
     <div className="flex shrink-0 items-center gap-6">

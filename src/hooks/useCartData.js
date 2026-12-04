@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getCartData,
@@ -11,15 +12,17 @@ export const cartKeys = {
   all: ["cart"],
 };
 
-export const useCartData = ({ enabled = true } = {}) =>
-  useQuery({
-    queryKey: cartKeys.all,
+export const useCartData = ({ enabled = true } = {}) => {
+  const { sessionId } = useAuth();
+  return useQuery({
+    queryKey: [...cartKeys.all, sessionId],
     queryFn: getCartData,
-    enabled,
+    enabled: enabled && Boolean(sessionId),
     staleTime: 30_000,
     retry: 1,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
+};
 
 export const useAddToCart = () => {
   const queryClient = useQueryClient();

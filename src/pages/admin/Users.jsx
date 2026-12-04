@@ -3,6 +3,7 @@ import { useAuth } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, Trash2, RotateCcw } from "lucide-react";
 import toast from "react-hot-toast";
+import { orderKeys } from "@/hooks/useOrders";
 import api from "@/lib/axios";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +29,10 @@ export default function Users() {
       if (remove && users.data?.users.length === 1 && page > 1) setPage(page - 1);
     },
     onError: () => toast.error("Could not update this account. Refresh and try again."),
-    onSettled: () => cache.invalidateQueries({ queryKey: ["admin-users", sessionId] }),
+    onSettled: () => Promise.all([
+      cache.invalidateQueries({ queryKey: ["admin-users", sessionId] }),
+      cache.invalidateQueries({ queryKey: orderKeys.analytics }),
+    ]),
   });
   function confirmChange(user, remove) {
     const label = user.email || user.name || user.id;

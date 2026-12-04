@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { addProduct, getAdminCategories, getAdminProducts, getProductById, getProducts, removeProduct, updateProduct } from "@/api/products.api";
+import { orderKeys } from "./useOrders";
 import toast from "react-hot-toast";
 
 export const productKeys = {
@@ -41,9 +42,9 @@ const useProductMutation = (mutationFn, message) => {
     mutationFn,
     onSuccess: () => {
       toast.success(message);
-      for (const queryKey of [productKeys.all, ["cart"], ["wishlist"]]) {
-        queryClient.invalidateQueries({ queryKey });
-      }
+      return Promise.all([productKeys.all, ["cart"], ["wishlist"], orderKeys.all].map(
+        queryKey => queryClient.invalidateQueries({ queryKey }),
+      ));
     },
     onError: (error) => toast.error(error.response?.data?.msg ?? "Could not save the catalogue change"),
   });
