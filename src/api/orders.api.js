@@ -18,3 +18,6 @@ export const exportAdminOrders = async () => {
 export const updateOrderStatus = ({ orderId, previousStatus, status }) =>
   axiosInstance.patch(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, { previousStatus, status });
 
+export const cancelOrder = (orderId) =>
+  axiosInstance.patch(`/api/orders/${encodeURIComponent(orderId)}/cancel`);
+

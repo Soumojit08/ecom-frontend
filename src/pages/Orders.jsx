@@ -24,7 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { useOrders } from "@/hooks/useOrders";
+import { useCancelOrder, useOrders } from "@/hooks/useOrders";
 
 /* ---------- helpers ---------- */
 
@@ -145,6 +145,7 @@ const StatusBadge = ({ statusKey }) => {
 };
 
 const OrderRow = ({ order }) => {
+  const cancellation = useCancelOrder();
   const firstItem = order.items[0]?.name;
   const extra = order.items.length - 1;
 
@@ -174,6 +175,20 @@ const OrderRow = ({ order }) => {
         <div className="grid min-w-0 gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div className="min-w-0 rounded-lg bg-muted/40 p-4">
             <ShipmentDetails status={order.status} address={order.shippingAddress} />
+            {["pending", "processing"].includes(order.statusKey) && (
+              <Button
+                className="mt-4"
+                variant="destructive"
+                disabled={cancellation.isPending}
+                onClick={() => {
+                  if (window.confirm(`Cancel order ${order.orderId}?`)) {
+                    cancellation.mutate(order.orderId);
+                  }
+                }}
+              >
+                {cancellation.isPending ? "Cancelling…" : "Cancel order"}
+              </Button>
+            )}
           </div>
           <div className="min-w-0 [overflow-wrap:anywhere]">
             <h3 className="mb-3 font-semibold">Order items</h3>

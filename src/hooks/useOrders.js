@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
-import { getAdminOrders, getOrders } from "@/api/orders.api";
+import { cancelOrder, getAdminOrders, getOrders } from "@/api/orders.api";
 import { cartKeys } from "@/hooks/useCartData";
 import axiosInstance from "@/lib/axios";
 import toast from "react-hot-toast";
@@ -26,6 +26,16 @@ export const useOrders = ({ enabled = true } = {}) => {
 export const createOrder = async (payload) => {
   const response = await axiosInstance.post("/api/orders", payload);
   return response.data?.data ?? response.data;
+};
+
+export const useCancelOrder = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: cancelOrder,
+    onSuccess: () => toast.success("Order cancelled"),
+    onError: (error) => toast.error(error?.response?.data?.msg ?? "Could not cancel the order"),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: orderKeys.all }),
+  });
 };
 
 export const useCreateOrder = () => {
