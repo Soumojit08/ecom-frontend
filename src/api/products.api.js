@@ -6,7 +6,9 @@ export const getProductSuggestions = async (q, signal) => {
 };
 
 export const getProducts = async (filters, signal) => {
-  const { data } = await axiosInstance.get("/api/get-product", { params: new URLSearchParams(filters), signal });
+  const params = new URLSearchParams(filters);
+  params.set("view", "card");
+  const { data } = await axiosInstance.get("/api/get-product", { params, signal });
   return data;
 };
 
