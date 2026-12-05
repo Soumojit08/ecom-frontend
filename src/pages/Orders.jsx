@@ -160,13 +160,23 @@ const OrderRow = ({ order }) => {
         </span>
         <span className="grid min-w-0 flex-1 gap-3 text-left sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-2">
           <span className="grid min-w-0 gap-1">
-            <span className="text-xs font-normal text-muted-foreground">{formatDate(order.date)} &middot; {order.itemCount} {order.itemCount === 1 ? "item" : "items"}</span>
-            <span className="truncate font-sora text-base font-semibold">{firstItem || "Order details"}{extra > 0 && ` + ${extra} more`}</span>
-            <span className="break-all font-mono text-xs font-normal text-muted-foreground">{order.orderId}</span>
+            <span className="text-xs font-normal text-muted-foreground">
+              {formatDate(order.date)} &middot; {order.itemCount}{" "}
+              {order.itemCount === 1 ? "item" : "items"}
+            </span>
+            <span className="truncate font-sora text-base font-semibold">
+              {firstItem || "Order details"}
+              {extra > 0 && ` + ${extra} more`}
+            </span>
+            <span className="break-all font-mono text-xs font-normal text-muted-foreground">
+              {order.orderId}
+            </span>
           </span>
           <span className="flex flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end">
             <StatusBadge statusKey={order.statusKey} />
-            <span className="font-sora font-semibold tabular-nums">{formatPrice(order.totalValue)}</span>
+            <span className="font-sora font-semibold tabular-nums">
+              {formatPrice(order.totalValue)}
+            </span>
           </span>
         </span>
       </AccordionTrigger>
@@ -174,7 +184,10 @@ const OrderRow = ({ order }) => {
       <AccordionContent className="border-t px-4 py-4 sm:px-6">
         <div className="grid min-w-0 gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div className="min-w-0 rounded-lg bg-muted/40 p-4">
-            <ShipmentDetails status={order.status} address={order.shippingAddress} />
+            <ShipmentDetails
+              status={order.status}
+              address={order.shippingAddress}
+            />
             {["pending", "processing"].includes(order.statusKey) && (
               <Button
                 className="mt-4"
@@ -190,7 +203,7 @@ const OrderRow = ({ order }) => {
               </Button>
             )}
           </div>
-          <div className="min-w-0 [overflow-wrap:anywhere]">
+          <div className="min-w-0 wrap-anywhere">
             <h3 className="mb-3 font-semibold">Order items</h3>
             <ul className="divide-y">
               {order.items.map((item) => (
@@ -201,7 +214,8 @@ const OrderRow = ({ order }) => {
                   <div className="min-w-0">
                     <p className="font-medium">{item.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      {formatPrice(Number(item.price) / item.quantity)} × {item.quantity}
+                      {formatPrice(Number(item.price) / item.quantity)} ×{" "}
+                      {item.quantity}
                     </p>
                   </div>
                   <p className="shrink-0 font-medium">
@@ -216,8 +230,6 @@ const OrderRow = ({ order }) => {
               <span className="font-sora">{formatPrice(order.totalValue)}</span>
             </div>
           </div>
-
-
         </div>
       </AccordionContent>
     </AccordionItem>
