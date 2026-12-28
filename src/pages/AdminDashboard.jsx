@@ -18,7 +18,8 @@ const AdminDashboard = ({ section }) => {
   const location = useLocation();
   const active = section ?? location.state?.section ?? "analytics";
   function setActive(section) {
-    if (section === "orders" || section === "delivery") navigate(`/admin/${section}`);
+    if (section === "orders" || section === "delivery")
+      navigate(`/admin/${section}`);
     else navigate("/admin-dashboard", { state: { section } });
   }
 
@@ -51,6 +52,7 @@ const AdminDashboard = ({ section }) => {
 
         <SidebarInset className="min-h-0 overflow-auto">
           <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+            
             <SidebarTrigger />
 
             <div className="h-4 w-px bg-border" />

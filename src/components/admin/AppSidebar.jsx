@@ -20,6 +20,9 @@ import {
   Users,
 } from "lucide-react";
 import { UserButton, useUser } from "@clerk/react";
+import Logo from "/logo.svg";
+import LogoIcon from "/favicon.svg";
+import { Link } from "react-router-dom";
 
 const navigationGroups = [
   {
@@ -85,7 +88,24 @@ const AppSidebar = ({ active, setActive }) => {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader />
+      <SidebarHeader className="h-14 shrink-0 items-center justify-center border-b px-4 group-data-[collapsible=icon]:px-1">
+        <Link
+          to="/"
+          aria-label="SNOPEX home"
+          className="flex size-full items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <img
+            src={Logo}
+            alt=""
+            className="h-8 max-w-full object-contain dark:invert group-data-[collapsible=icon]:hidden"
+          />
+          <img
+            src={LogoIcon}
+            alt=""
+            className="hidden size-6 object-contain group-data-[collapsible=icon]:block"
+          />
+        </Link>
+      </SidebarHeader>
 
       <SidebarContent>
         {navigationGroups.map((group) => (
