@@ -28,13 +28,13 @@ const categories = [
   },
   {
     id: 4,
-    name: "RAMs",
+    name: "RAM",
     description: "High-quality RAM modules for improved system performance.",
     image: ram,
   },
   {
     id: 5,
-    name: "Storages",
+    name: "Storage",
     description: "Reliable storage solutions for all your data needs.",
     image: ssd,
   },

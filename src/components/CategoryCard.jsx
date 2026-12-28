@@ -7,6 +7,7 @@ import {
   CardDescription,
   CardTitle,
 } from "./ui/card";
+import { Link } from "react-router-dom";
 
 const CategoryCard = (props) => {
   const { name, description, image } = props.product;
@@ -27,12 +28,12 @@ const CategoryCard = (props) => {
         <CardContent>
           <Button
             variant="link"
+            nativeButton={false}
+            render={<Link to={`/shop/${encodeURIComponent(name)}`} />}
             className="text-sm font-barlow tracking-wide p-0"
           >
             View Products
-            <span>
-              <ArrowRight size={24} />
-            </span>
+            <ArrowRight size={24} />
           </Button>
           <div className="flex items-center justify-center w-full flex-col gap-4">
             <img
