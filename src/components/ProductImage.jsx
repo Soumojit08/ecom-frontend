@@ -6,8 +6,10 @@ export default function ProductImage({ src, alt, ...props }) {
       {...props}
       alt={alt}
       src={src || fallback}
+      referrerPolicy="no-referrer"
       onError={({ currentTarget }) => {
-        if (currentTarget.getAttribute("src") !== fallback) currentTarget.src = fallback;
+        if (currentTarget.getAttribute("src") !== fallback)
+          currentTarget.src = fallback;
       }}
     />
   );
