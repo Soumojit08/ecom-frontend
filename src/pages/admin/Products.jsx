@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/data/catalogCategories";
 import { useState } from "react";
 import { ArrowUpDown, Plus, Search } from "lucide-react";
 import ErrorPage from "@/pages/ErrorPage";
@@ -119,7 +120,7 @@ const Products = ({ onAdd }) => {
             <option value="">All categories</option>
             {categories.data?.map((item) => (
               <option key={item} value={item}>
-                {item}
+                {categoryLabel(item)}
               </option>
             ))}
           </select>

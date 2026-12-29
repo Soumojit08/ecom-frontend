@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/data/catalogCategories";
 import ProductImage from "@/components/ProductImage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ const getProductColumns = (onEdit, onRemove) => [
   {
     accessorKey: "category",
     header: "Category",
-    cell: ({ getValue }) => <Badge className="max-w-full truncate rounded-sm" variant="outline">{getValue()?.replaceAll("-", " ") || "Uncategorized"}</Badge>,
+    cell: ({ getValue }) => <Badge className="max-w-full truncate rounded-sm" variant="outline">{categoryLabel(getValue()) || "Uncategorized"}</Badge>,
   },
   {
     accessorKey: "price",

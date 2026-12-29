@@ -1,4 +1,5 @@
-﻿import { useEffect, useId, useState } from "react";
+import { categorySlug } from "@/data/catalogCategories";
+import { useEffect, useId, useState } from "react";
 import { Search as SearchIcon } from "lucide-react";
 import { useLocation, useSearchParams, useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
@@ -45,7 +46,7 @@ function SearchBox({ initial, className }) {
   function choose(product) {
     close();
     const search = value.trim();
-    if (product) navigate(`/shop/${encodeURIComponent(product.category || "product")}/${product.id}`);
+    if (product) navigate(`/shop/${encodeURIComponent(categorySlug(product.category) || "product")}/${product.id}`);
     else navigate(search ? "/shop?search=" + encodeURIComponent(search) : "/shop");
   }
   function onKeyDown(event) {

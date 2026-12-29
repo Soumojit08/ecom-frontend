@@ -1,3 +1,4 @@
+import { categoryLabel, categorySlug } from "@/data/catalogCategories";
 import ProductImage from "@/components/ProductImage";
 import ErrorPage from "@/pages/ErrorPage";
 import { useState } from "react";
@@ -84,7 +85,7 @@ const ProductDetails = () => {
 
   if (!product) return <ErrorPage status={404} />;
   const specs = Object.entries(product.metadata_specs ?? {});
-  const categoryName = product.category?.replace(/-/g, " ");
+  const categoryName = categoryLabel(product.category);
 
   async function shareProduct() {
     try {
@@ -104,7 +105,7 @@ const ProductDetails = () => {
         <Link className="hover:text-primary" to="/">Home</Link><ChevronRight aria-hidden="true" size={14} />
         <Link className="hover:text-primary" to="/shop">Shop</Link>
         {categoryName && <><ChevronRight aria-hidden="true" size={14} />
-          <Link className="break-all capitalize hover:text-primary" to={`/shop/${encodeURIComponent(product.category)}`}>{categoryName}</Link></>}
+          <Link className="break-all capitalize hover:text-primary" to={`/shop/${encodeURIComponent(categorySlug(product.category))}`}>{categoryName}</Link></>}
       </nav>
 
       <div className="grid min-w-0 items-start gap-6 md:grid-cols-2 md:gap-8 lg:gap-12">

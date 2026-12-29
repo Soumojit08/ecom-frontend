@@ -1,3 +1,4 @@
+import { categoryOptions, categorySlug } from "@/data/catalogCategories";
 import { useParams, useSearchParams } from "react-router-dom";
 import ProductSearch from "@/components/navbar/Search";
 import BreadcrumbUse from "@/components/shop/Breadcrumb";
@@ -10,11 +11,15 @@ export default function Shop() {
   const { category } = useParams();
   const [params, setParams] = useSearchParams();
   const filters = new URLSearchParams(params);
-  if (category) filters.set("department", category);
+  if (category) filters.set("department", categorySlug(category));
   else filters.delete("department");
   const query = useProducts(filters.toString());
   const { facets = {}, ceiling = 100000 } = query.data ?? {};
-  const selected = { category: params.getAll("category"), brand: params.getAll("brand") };
+  const selected = {
+    category: categoryOptions(params.getAll("category")),
+    driveType: params.getAll("driveType").map(value => value.toUpperCase()),
+    brand: params.getAll("brand"),
+  };
   const price = [Number(params.get("min") ?? 0), Number(params.get("max") ?? ceiling)];
   function update(changes) {
     const next = new URLSearchParams(params);
@@ -40,7 +45,7 @@ export default function Shop() {
       <SidebarInset className="min-w-0">
         <header className="flex items-center gap-3 border-b p-3">
           <SidebarTrigger aria-label="Toggle shop filters" title="Toggle shop filters" />
-          <BreadcrumbUse />
+          <BreadcrumbUse category={category} />
         </header>
         <div className="space-y-3 p-3 sm:p-4">
           <ProductSearch className="md:hidden" />

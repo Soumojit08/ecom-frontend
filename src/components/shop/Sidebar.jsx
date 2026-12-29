@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/data/catalogCategories";
 import { useState } from "react";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
@@ -6,18 +7,30 @@ import { SidebarGroup, SidebarGroupLabel, SidebarGroupContent } from "../ui/side
 
 export default function Filters({ facets, selected, setSelected, price, setPrice, ceiling }) {
   const [expanded, setExpanded] = useState(false);
+  function toggle(field, name, checked) {
+    setSelected(prev => {
+      const values = checked ? [...prev[field], name] : prev[field].filter(value => value !== name);
+      const next = { ...prev, [field]: values };
+      if (field === "category" && values.length && !values.includes("storage")) {
+        next.driveType = [];
+      }
+      return next;
+    });
+  }
+
   return (
     <div className="divide-y px-2 pb-6">
-      {["category", "brand"].map(field => {
+      {["category", "driveType", "brand"].map(field => {
         const options = [...new Set([...(facets[field] ?? []), ...selected[field]])].sort();
+        if (field === "driveType" && (!options.length ||
+          (selected.category.length && !selected.category.includes("storage") && !selected.driveType.length))) return null;
         const visible = field === "brand" && !expanded ? options.slice(0, 5) : options;
         return <SidebarGroup key={field}>
-          <SidebarGroupLabel className="capitalize">{field}</SidebarGroupLabel>
+          <SidebarGroupLabel className="capitalize">{field === "driveType" ? "Drive type" : field}</SidebarGroupLabel>
           <SidebarGroupContent className="space-y-2 px-2">
             {visible.map(name => <label key={name} className="flex cursor-pointer items-center gap-2 text-sm">
-              <Checkbox checked={selected[field].includes(name)} onCheckedChange={checked =>
-                setSelected(prev => ({ ...prev, [field]: checked ? [...prev[field], name] : prev[field].filter(value => value !== name) }))} />
-              {name}
+              <Checkbox checked={selected[field].includes(name)} onCheckedChange={checked => toggle(field, name, checked)} />
+              {field === "category" ? categoryLabel(name) : field === "driveType" && name === "HYBRID" ? "Hybrid" : name}
             </label>)}
             {field === "brand" && options.length > 5 && <Button variant="link" size="sm" onClick={() => setExpanded(!expanded)}>{expanded ? "Show fewer" : "Show more"}</Button>}
           </SidebarGroupContent>

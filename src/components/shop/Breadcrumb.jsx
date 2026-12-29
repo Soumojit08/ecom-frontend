@@ -1,13 +1,15 @@
+import { categoryLabel } from "@/data/catalogCategories";
 import { Link } from "react-router-dom";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
+  BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../ui/breadcrumb";
 
-export function BreadcrumbUse() {
+export function BreadcrumbUse({ category }) {
   return (
     <Breadcrumb className="p-1">
       <BreadcrumbList>
@@ -18,10 +20,10 @@ export function BreadcrumbUse() {
         <BreadcrumbItem>
           <BreadcrumbLink render={<Link to="/shop">Shop</Link>} />
         </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbLink render={<Link to="/shop/category">Category</Link>} />
-        </BreadcrumbItem>
+        {category && <>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem><BreadcrumbPage>{categoryLabel(category)}</BreadcrumbPage></BreadcrumbItem>
+        </>}
       </BreadcrumbList>
     </Breadcrumb>
   );

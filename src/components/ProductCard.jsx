@@ -1,3 +1,4 @@
+import { categorySlug } from "@/data/catalogCategories";
 import ProductImage from "@/components/ProductImage";
 import { ArrowRight, Heart } from "lucide-react";
 import { Button } from "./ui/button";
@@ -113,7 +114,7 @@ const ProductCard = (props) => {
           <Button size="lg" onClick={handleBuyNow} disabled={isAdding}>
             {isAdding ? "Adding..." : "Buy now"}
           </Button>
-          <Button nativeButton={false} render={<Link to={`/shop/${props.product.category}/${props.product.id}`} />} variant="outline" size="lg" className={shopLayout ? "max-xl:px-2" : ""}>
+          <Button nativeButton={false} render={<Link to={`/shop/${encodeURIComponent(categorySlug(props.product.category) || "product")}/${props.product.id}`} />} variant="outline" size="lg" className={shopLayout ? "max-xl:px-2" : ""}>
               View Details
               <span>
                 <ArrowRight size={24} />

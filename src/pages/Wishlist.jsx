@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/data/catalogCategories";
 import ProductImage from "@/components/ProductImage";
 import ErrorPage from "@/pages/ErrorPage";
 import { ArrowRight, Heart, ShoppingBag, Trash2 } from "lucide-react";
@@ -176,7 +177,7 @@ const Wishlist = () => {
                         {item.name}
                       </h3>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {item.category}
+                        {categoryLabel(item.category)}
                       </p>
 
                       <div className="mt-4 flex items-center gap-2">

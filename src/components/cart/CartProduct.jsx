@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/data/catalogCategories";
 import ProductImage from "@/components/ProductImage";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "../ui/button";
@@ -49,7 +50,7 @@ const CartProduct = ({ items, onQuantityChange, onRemove, isUpdating }) => {
                   {item.name}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {item.category}
+                  {categoryLabel(item.category)}
                 </p>
                 <div className="mt-4 flex items-center justify-between gap-4 sm:justify-start">
                   <div className="flex items-center rounded-full border border-border p-1">

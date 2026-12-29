@@ -1,3 +1,4 @@
+import { categoryLabel, categorySlug } from "@/data/catalogCategories";
 import { ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -19,7 +20,7 @@ const CategoryCard = (props) => {
       <Card className={`min-w-0 w-full gap-3 ${colSpan}`}>
         <CardHeader className="pb-0">
           <CardTitle>
-            <h1 className="text-2xl font-barlow capitalize">{name}</h1>
+            <h1 className="text-2xl font-barlow capitalize">{categoryLabel(name)}</h1>
           </CardTitle>
           <CardDescription className="text-muted-foreground line-clamp-2">
             {description}
@@ -29,7 +30,7 @@ const CategoryCard = (props) => {
           <Button
             variant="link"
             nativeButton={false}
-            render={<Link to={`/shop/${encodeURIComponent(name)}`} />}
+            render={<Link to={`/shop/${encodeURIComponent(categorySlug(name))}`} />}
             className="text-sm font-barlow tracking-wide p-0"
           >
             View Products

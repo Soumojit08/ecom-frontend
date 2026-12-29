@@ -1,3 +1,4 @@
+import { categories, categoryLabel, categorySlug } from "@/data/catalogCategories";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { PackagePlus, RotateCcw } from "lucide-react";
@@ -23,17 +24,7 @@ import {
 } from "../ui/select";
 import ProductCard from "../ProductCard";
 
-const categories = [
-  "Laptops",
-  "Playstations",
-  "Graphics Cards",
-  "RAM",
-  "Storage",
-  "Motherboards",
-  "Processors",
-  "Headsets",
-  "Accessories",
-];
+const categorySlugs = categories.map(item => item.slug);
 
 const initialForm = {
   brand: "",
@@ -46,7 +37,7 @@ const initialForm = {
 const formFor = (product) => product ? {
   name: product.name ?? "",
   brand: product.brand ?? "",
-  category: product.category ?? "",
+  category: categorySlug(product.category),
   price: product.price ?? "",
   ratingCount: product.rating_count ?? "",
   metadataSpecs: product.metadata_specs == null ? "" : JSON.stringify(product.metadata_specs, null, 2),
@@ -105,6 +96,11 @@ const AddProduct = ({ product, onClose }) => {
         toast.error(error.message || "Specifications must be valid JSON");
         return;
       }
+    }
+
+    const legacyType = product?.category?.trim().toUpperCase();
+    if (trimmedCategory === "storage" && ["SSD", "HDD"].includes(legacyType) && !metadataSpecs?.Type) {
+      metadataSpecs = { ...metadataSpecs, Type: legacyType };
     }
 
     const parsedRating =
@@ -223,16 +219,22 @@ const AddProduct = ({ product, onClose }) => {
                         disabled={mutation.isPending}
                       >
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select a category" />
+                          <SelectValue placeholder="Select a category">{categoryLabel(form.category) || undefined}</SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                          {Array.from(new Set([form.category, ...categories].filter(Boolean))).map((category) => (
+                          {Array.from(new Set([form.category, ...categorySlugs].filter(Boolean))).map((category) => (
                             <SelectItem key={category} value={category}>
-                              {category}
+                              {categoryLabel(category)}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
+                      {form.category === "storage" && (
+                        <FieldDescription>
+                          Set Type in specifications to SSD, HDD, Hybrid or an RPM speed.
+                          For example, <code>{'{"Type":"SSD"}'}</code>
+                        </FieldDescription>
+                      )}
                     </Field>
 
                     <Field>
